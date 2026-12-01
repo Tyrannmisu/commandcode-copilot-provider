@@ -120,6 +120,18 @@ export const MODELS: ModelDefinition[] = [
 		category: 'Alibaba',
 	},
 	{
+		id: 'Qwen/Qwen3.8-Max-Prime',
+		name: 'Qwen 3.8 Max Prime',
+		family: FAMILY,
+		version: '3.8',
+		detail: 'high-speed Qwen 3.8 Max: 1.5–2× faster output',
+		// 1M total context window (1000000) minus 32K reserved for output.
+		maxInputTokens: 968000,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'Alibaba',
+	},
+	{
 		id: 'Qwen/Qwen3.8-27B',
 		name: 'Qwen 3.8 27B',
 		family: FAMILY,
@@ -361,6 +373,18 @@ export const MODELS: ModelDefinition[] = [
 		category: 'DeepSeek',
 	},
 	{
+		id: 'deepseek/deepseek-v4.1-flash-fast',
+		name: 'DeepSeek V4.1 Flash Fast',
+		family: FAMILY,
+		version: 'v4.1',
+		detail: 'high-throughput V4.1 Flash',
+		// 1M total context window (1000000) minus 32K reserved for output.
+		maxInputTokens: 968000,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'DeepSeek',
+	},
+	{
 		id: 'deepseek/deepseek-v4.1-flash-ultrafast',
 		name: 'DeepSeek V4.1 Flash Ultrafast',
 		family: FAMILY,
@@ -464,11 +488,23 @@ export const MODELS: ModelDefinition[] = [
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Google',
 	},
+	{
+		id: 'google/gemini-4-neon',
+		name: 'Gemini 4 Neon',
+		family: FAMILY,
+		version: '4',
+		detail: 'fast multimodal reasoning for coding & agents',
+		// 1M total context window (1000000) minus 64K reserved for output.
+		maxInputTokens: 936000,
+		maxOutputTokens: 64000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'Google',
+	},
 
 	// ---- InclusionAI ----
 	{
-		id: 'inclusionai/ling-3.1-flash:free',
-		name: 'Ling 3.1 (free)',
+		id: 'inclusionai/ling-3.1-flash',
+		name: 'Ling 3.1 Flash',
 		family: FAMILY,
 		version: '3.1',
 		detail: 'hybrid-reasoning MoE for coding & tool-using agents',
@@ -478,14 +514,26 @@ export const MODELS: ModelDefinition[] = [
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: false, thinking: THINKING },
 		category: 'InclusionAI',
 	},
+	{
+		id: 'inclusionai/ling-3.1-flash-1019',
+		name: 'Ling 3.1 Flash 1019',
+		family: FAMILY,
+		version: '3.1',
+		detail: 'hybrid-reasoning MoE with 1M context',
+		// 1M total context window (1000000) minus 32K reserved for output.
+		maxInputTokens: 968000,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: false, thinking: THINKING },
+		category: 'InclusionAI',
+	},
 
 	// ---- Meituan ----
 	{
-		id: 'meituan/LongCat-2.0:free',
-		name: 'LongCat 2.0 (free)',
+		id: 'meituan/LongCat-2.0',
+		name: 'LongCat 2.0',
 		family: FAMILY,
 		version: '2.0',
-		detail: 'free long-context reasoning',
+		detail: 'trillion-parameter agentic coding with 1M context',
 		// 1M total context window (1048576) minus 32K reserved for output.
 		maxInputTokens: 1016576,
 		maxOutputTokens: 32000,
@@ -555,6 +603,18 @@ export const MODELS: ModelDefinition[] = [
 		category: 'Meta',
 	},
 	{
+		id: 'meta/muse-spark-open',
+		name: 'Muse Spark Open',
+		family: FAMILY,
+		version: 'open',
+		detail: 'open-weight Muse Spark for coding & agentic workflows',
+		// 1M total context window (1048576) minus 128K reserved for output.
+		maxInputTokens: 917504,
+		maxOutputTokens: 131072,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'Meta',
+	},
+	{
 		id: 'meta/muse-wonder-1.0',
 		name: 'Muse Wonder',
 		family: FAMILY,
@@ -608,6 +668,18 @@ export const MODELS: ModelDefinition[] = [
 		family: FAMILY,
 		version: 'm3',
 		detail: 'frontier coding, agents & native multimodality',
+		maxInputTokens: 968000,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'MiniMax',
+	},
+	{
+		id: 'minimax/minimax-m3.1-flash',
+		name: 'MiniMax M3.1 Flash',
+		family: FAMILY,
+		version: 'm3.1',
+		detail: 'multimodal coding with tunable thinking depth',
+		// 1M total context window (1000000) minus 32K reserved for output.
 		maxInputTokens: 968000,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
@@ -690,8 +762,8 @@ export const MODELS: ModelDefinition[] = [
 		family: FAMILY,
 		version: 'k3.1',
 		detail: 'frontier reasoning & agentic coding with 1M context',
-		// 1.05M total context window (1050000) minus 32K reserved for output.
-		maxInputTokens: 1018000,
+		// 1M total context window (1048576) minus 32K reserved for output.
+		maxInputTokens: 1016576,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Moonshot AI',
@@ -707,6 +779,18 @@ export const MODELS: ModelDefinition[] = [
 		maxInputTokens: 968000,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: false, thinking: THINKING },
+		category: 'NVIDIA',
+	},
+	{
+		id: 'nvidia/nemotron-3.5-super-vl',
+		name: 'Nemotron 3.5 Super VL',
+		family: FAMILY,
+		version: '3.5',
+		detail: 'open vision-language model for coding and documents',
+		// 262K total context window (262144) minus 32K reserved for output.
+		maxInputTokens: 230144,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'NVIDIA',
 	},
 
@@ -750,7 +834,8 @@ export const MODELS: ModelDefinition[] = [
 		family: FAMILY,
 		version: '5.5',
 		detail: 'latest frontier model for general complex work',
-		maxInputTokens: 168000,
+		// 400K total context window (400000) minus 32K reserved for output.
+		maxInputTokens: 368000,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'OpenAI',
@@ -887,33 +972,6 @@ export const MODELS: ModelDefinition[] = [
 		category: 'Ornith',
 	},
 
-	// ---- Poolside ----
-	{
-		id: 'poolside/laguna-s-2.1-free',
-		name: 'Laguna S 2.1',
-		family: FAMILY,
-		version: '2.1',
-		detail: 'open-weight agentic coding and long-horizon work',
-		maxInputTokens: 224000,
-		maxOutputTokens: 32000,
-		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: false, thinking: THINKING },
-		category: 'Poolside',
-	},
-
-	// ---- Reflection ----
-	{
-		id: 'reflection/beam:free',
-		name: 'Beam 1.0 (free)',
-		family: FAMILY,
-		version: '1.0',
-		detail: 'reasoning model for coding and agentic workflows',
-		// 1.05M total context window (1050000) minus 32K reserved for output.
-		maxInputTokens: 1018000,
-		maxOutputTokens: 32000,
-		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: false, thinking: THINKING },
-		category: 'Reflection',
-	},
-
 	// ---- Sakana AI ----
 	{
 		id: 'sakana/fugu-ultra',
@@ -934,7 +992,8 @@ export const MODELS: ModelDefinition[] = [
 		family: FAMILY,
 		version: '3.5',
 		detail: 'fast sparse-MoE agentic reasoning',
-		maxInputTokens: 968000,
+		// 262K total context window (262144) minus 32K reserved for output.
+		maxInputTokens: 230144,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: false, thinking: THINKING },
 		category: 'StepFun',
@@ -946,6 +1005,18 @@ export const MODELS: ModelDefinition[] = [
 		version: '3.7',
 		detail: 'multimodal sparse-MoE reasoning',
 		maxInputTokens: 224000,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'StepFun',
+	},
+	{
+		id: 'stepfun/Step-5',
+		name: 'Step 5',
+		family: FAMILY,
+		version: '5',
+		detail: 'flagship agentic coding with 1M context',
+		// 1M total context window (1000000) minus 32K reserved for output.
+		maxInputTokens: 968000,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'StepFun',
@@ -1011,6 +1082,18 @@ export const MODELS: ModelDefinition[] = [
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Thinking Machines',
 	},
+	{
+		id: 'thinkingmachines/inkling-2-mini',
+		name: 'Inkling 2 Mini',
+		family: FAMILY,
+		version: '2',
+		detail: 'compact multimodal reasoning with 1M context',
+		// 1M total context window (1048576) minus 32K reserved for output.
+		maxInputTokens: 1016576,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'Thinking Machines',
+	},
 
 	// ---- xAI ----
 	{
@@ -1049,35 +1132,13 @@ export const MODELS: ModelDefinition[] = [
 
 	// ---- Xiaomi ----
 	{
-		id: 'xiaomi/mimo-v2.5',
-		name: 'MiMo V2.5',
-		family: FAMILY,
-		version: 'v2.5',
-		detail: 'efficient long-context agentic coding',
-		maxInputTokens: 968000,
-		maxOutputTokens: 32000,
-		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: NO_THINKING },
-		category: 'Xiaomi',
-	},
-	{
-		id: 'xiaomi/mimo-v2.5-pro',
-		name: 'MiMo V2.5 Pro',
-		family: FAMILY,
-		version: 'v2.5',
-		detail: 'high-capability long-context agentic coding',
-		maxInputTokens: 968000,
-		maxOutputTokens: 32000,
-		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: false, thinking: NO_THINKING },
-		category: 'Xiaomi',
-	},
-	{
 		id: 'xiaomi/mimo-v2.6-flash',
 		name: 'MiMo V2.6 Flash',
 		family: FAMILY,
 		version: 'v2.6',
 		detail: 'efficient multimodal agentic coding',
-		// 1.05M total context window (1050000) minus 32K reserved for output.
-		maxInputTokens: 1018000,
+		// 1M total context window (1048576) minus 32K reserved for output.
+		maxInputTokens: 1016576,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Xiaomi',
@@ -1088,8 +1149,8 @@ export const MODELS: ModelDefinition[] = [
 		family: FAMILY,
 		version: 'v2.6',
 		detail: 'flagship multimodal agentic coding',
-		// 1.05M total context window (1050000) minus 32K reserved for output.
-		maxInputTokens: 1018000,
+		// 1M total context window (1048576) minus 32K reserved for output.
+		maxInputTokens: 1016576,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Xiaomi',
@@ -1100,8 +1161,8 @@ export const MODELS: ModelDefinition[] = [
 		family: FAMILY,
 		version: 'v2.6',
 		detail: 'low-latency serving tier of MiMo V2.6 Pro',
-		// 1.05M total context window (1050000) minus 32K reserved for output.
-		maxInputTokens: 1018000,
+		// 1M total context window (1048576) minus 32K reserved for output.
+		maxInputTokens: 1016576,
 		maxOutputTokens: 32000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Xiaomi',
@@ -1175,6 +1236,18 @@ export const MODELS: ModelDefinition[] = [
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Z AI',
 	},
+	{
+		id: 'z-ai/glm-5.3-flashx',
+		name: 'GLM-5.3 FlashX',
+		family: FAMILY,
+		version: '5.3',
+		detail: 'high-speed GLM-5.3 Flash with 1M context',
+		// 1M total context window (1000000) minus 32K reserved for output.
+		maxInputTokens: 968000,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'Z AI',
+	},
 ];
 
 // ---- Plan availability ----
@@ -1200,6 +1273,7 @@ const MIN_PLAN_BY_ID: Readonly<Record<string, ModelPlan>> = {
 	'google/gemini-3.6-flash': 'pro',
 	'google/gemini-4-argon': 'pro',
 	'google/gemini-4-carbon': 'pro',
+	'google/gemini-4-neon': 'pro',
 	'gpt-5.3-codex': 'pro',
 	'gpt-5.4': 'pro',
 	'gpt-5.4-mini': 'pro',

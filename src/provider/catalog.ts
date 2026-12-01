@@ -105,7 +105,7 @@ export function defaultOutputTokensForContext(contextLength: number): number {
 /**
  * True when the model id ends with one of the free-variant markers Command
  * Code appends to limited-time free models: `-free` or `:free`
- * (e.g. `minimax/minimax-m3-free`, `meituan/LongCat-2.0:free`).
+ * (e.g. `minimax/minimax-m3-free`, `recursive/flint-v1.0:free`).
  */
 export function isFreeModelId(id: string): boolean {
 	return /[-:]free$/i.test(id);

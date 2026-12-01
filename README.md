@@ -15,7 +15,7 @@ Access Command Code models directly inside Copilot Chat — no new UI, no workfl
 
 ### Complete model catalog in the picker
 
-Every model available through Command Code's provider API appears right next to built-in options in the Copilot Chat selector — including Claude Opus 5/5.5, Claude Sonnet 5/5.5, GPT-5.5/5.6/6 (incl. 6.2 Astra/Sol), Gemini 3.7 Flash, DeepSeek V4 Pro/Flash (incl. V4.1 Flash, Flash Ultrafast and Flash Vision exp), Kimi K3, Qwen 3.8 Max/Flash/Omni Flash, Qwen 4 Max, Tencent Hy4/Hy4 Flash, MiMo V2.6 Pro/Flash, GLM-5.3 & GLM-5.3 Flash, Grok 4.7, and many others. You can swap models in the middle of a conversation without resetting context.
+Every model available through Command Code's provider API appears right next to built-in options in the Copilot Chat selector — including Claude Opus 5/5.5, Claude Sonnet 5/5.5, GPT-5.5/5.6/6 (incl. 6.2 Astra/Sol), Gemini 3.7 Flash/4 Neon, DeepSeek V4 Pro/Flash (incl. V4.1 Flash, Flash Fast and Flash Ultrafast), Kimi K3, Qwen 3.8 Max/Max Prime/Flash/Omni Flash, Qwen 4 Max, Tencent Hy4/Hy4 Flash, MiMo V2.6 Pro/Flash, GLM-5.3 Flash/FlashX, Step 5, Grok 4.7, and many others. You can swap models in the middle of a conversation without resetting context.
 
 ### Live model discovery
 
@@ -117,22 +117,32 @@ The extension surfaces the full Command Code provider lineup, organized by vendo
 | **Gemini 3.7 Flash**               | Off / Light / Standard / Deep | ✅     | Fast coding and agent-oriented tasks                       |
 | **Gemini 4 Argon**                 | Off / Light / Standard / Deep | ✅     | Multimodal reasoning for docs & agent workflows (Pro+)     |
 | **Gemini 4 Carbon**                | Off / Light / Standard / Deep | ✅     | Complex software engineering & sustained agent work (Pro+) |
+| **Gemini 4 Neon**                  | Off / Light / Standard / Deep | ✅     | Fast multimodal reasoning for coding & agents (Pro+)       |
 | **DeepSeek V4 Pro**                | Off / Light / Standard / Deep | —      | Long-context reasoning via hybrid attention                |
 | **DeepSeek V4.1 Flash**            | Off / Light / Standard / Deep | ✅     | V4.1 hybrid-attention reasoning with vision                |
+| **DeepSeek V4.1 Flash Fast**       | Off / Light / Standard / Deep | ✅     | High-throughput V4.1 Flash                                 |
 | **DeepSeek V4.1 Flash Ultrafast**  | Off / Light / Standard / Deep | ✅     | Accelerated V4.1 Flash for low latency (GOAT)              |
 | **DeepSeek V4 Flash Vision (exp)** | Off / Light / Standard / Deep | ✅     | Fast reasoning with vision input                           |
 | **Qwen 3.7 Plus**                  | Off / Light / Standard / Deep | ✅     | Cost-effective agentic development                         |
 | **Qwen 3.8 Flash**                 | Off / Light / Standard / Deep | ✅     | Fast low-cost agentic coding & reasoning                   |
+| **Qwen 3.8 Max Prime**             | Off / Light / Standard / Deep | ✅     | High-speed Qwen 3.8 Max with 1.5–2× faster output          |
 | **Qwen 3.8 Omni Flash**            | Off / Light / Standard / Deep | ✅     | Omni-modal understanding & multimedia agentic work         |
 | **Qwen 4 Max**                     | Off / Light / Standard / Deep | ✅     | Flagship coding, agentic & knowledge work (1M context)     |
 | **MiMo V2.6 Pro**                  | Off / Light / Standard / Deep | ✅     | Flagship multimodal agentic coding (1.05M context)         |
 | **MiMo V2.6 Flash**                | Off / Light / Standard / Deep | ✅     | Efficient multimodal agentic coding (1.05M context)        |
 | **Muse Ember**                     | Off / Light / Standard / Deep | ✅     | Low-cost multimodal reasoning & agentic work (GOAT)        |
 | **Muse Wonder**                    | Off / Light / Standard / Deep | ✅     | Frontier coding & long-running agents (Max plans)          |
+| **Muse Spark Open**                | Off / Light / Standard / Deep | ✅     | Open-weight Muse Spark for coding & agentic workflows      |
+| **MiniMax M3.1 Flash**             | Off / Light / Standard / Deep | ✅     | Multimodal coding with tunable thinking depth              |
+| **LongCat 2.0**                    | Off / Light / Standard / Deep | —      | Trillion-parameter agentic coding with 1M context          |
+| **Step 5**                         | Off / Light / Standard / Deep | ✅     | Flagship agentic coding with 1M context                    |
+| **Nemotron 3.5 Super VL**          | Off / Light / Standard / Deep | ✅     | Open vision-language model for coding & documents (262K)   |
+| **Inkling 2 Mini**                 | Off / Light / Standard / Deep | ✅     | Compact multimodal reasoning with 1M context               |
+| **Ling 3.1 Flash**                 | Off / Light / Standard / Deep | —      | Hybrid-reasoning MoE for coding & tool-using agents (262K) |
+| **Ling 3.1 Flash 1019**            | Off / Light / Standard / Deep | —      | Hybrid-reasoning MoE for coding & tool-using agents (1M)   |
 | **Kimi K3**                        | Off / Light / Standard / Deep | ✅     | 1M-token context for knowledge-heavy work                  |
 | **Kimi K3.1 Pro**                  | Off / Light / Standard / Deep | ✅     | Frontier reasoning & agentic coding (1.05M context)        |
 | **Ornith 1.5 122B**                | Off / Light / Standard / Deep | ✅     | Open-weight MoE for fast agentic coding (262K context)     |
-| **Beam 1.0 (free)**                | Off / Light / Standard / Deep | —      | Free reasoning for coding & agentic workflows              |
 | **Mistral Large 4**                | Off / Light / Standard / Deep | ✅     | Frontier open-weight multimodal coding & analysis          |
 | **Grok 4.5**                       | Off / Light / Standard / Deep | ✅     | xAI's top model for development tasks                      |
 | **Grok 4.7**                       | Off / Light / Standard / Deep | ✅     | Coding and knowledge work, built for multi-hour tasks      |
@@ -140,8 +150,9 @@ The extension surfaces the full Command Code provider lineup, organized by vendo
 | **Tencent Hy4 Flash**              | Off / Light / Standard / Deep | ✅     | Ultra-cheap Hy4 for coding & agentic work (GOAT)           |
 | **GLM-5.3**                        | Off / Light / Standard / Deep | —      | Frontier reasoning with 1M context                         |
 | **GLM-5.3 Flash**                  | Off / Light / Standard / Deep | —      | Fast, affordable GLM coding with 1M context                |
+| **GLM-5.3 FlashX**                 | Off / Light / Standard / Deep | ✅     | High-speed GLM-5.3 Flash with 1M context                   |
 
-96 models from 22 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
+102 models from 20 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
 
 ## Extension settings
 

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.7 (2026-12-01)
+
+### Features
+
+- **Qwen 3.8 Max Prime** added to the maintained model registry — a high-speed Qwen 3.8 Max variant with 1.5–2× faster output on a 1M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **DeepSeek V4.1 Flash Fast** added to the maintained model registry — a high-throughput V4.1 Flash deployment on a 1M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **GLM-5.3 FlashX** added to the maintained model registry — a high-speed GLM-5.3 Flash on a 1M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **MiniMax M3.1 Flash** added to the maintained model registry — multimodal coding with tunable thinking depth on a 1M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **LongCat 2.0** added to the maintained model registry — Meituan's trillion-parameter agentic coding model on a 1M context window, surfaced with verified tool-calling and thinking-effort capabilities in the picker (reasoning only, no vision). Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **Step 5** added to the maintained model registry — StepFun's flagship agentic coding model on a 1M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **Gemini 4 Neon** added to the maintained model registry — fast multimodal reasoning for coding and agents on a 1M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Requires a **Pro** plan or higher (or pay-as-you-go Provider API access).
+- **Nemotron 3.5 Super VL** added to the maintained model registry — NVIDIA's open vision-language model for coding and documents on a 262K context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **Inkling 2 Mini** added to the maintained model registry — compact multimodal reasoning on a 1M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **Ling 3.1 Flash** and **Ling 3.1 Flash 1019** added to the maintained model registry — InclusionAI's hybrid-reasoning MoE for coding and tool-using agents, on 262K and 1M context windows respectively, surfaced with verified tool-calling and thinking-effort capabilities in the picker (reasoning only, no vision). Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **Muse Spark Open** added to the maintained model registry — Meta's open-weight model for coding and agentic workflows on a 1M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+
+### Fixes
+
+- **Removed models no longer served by the provider API** — `inclusionai/ling-3.1-flash:free`, `meituan/LongCat-2.0:free`, `poolside/laguna-s-2.1-free`, `reflection/beam:free`, `xiaomi/mimo-v2.5` and `xiaomi/mimo-v2.5-pro` were dropped from the maintained registry. `Ling 3.1 Flash` and `LongCat 2.0` continue as their current paid ids (see above); the other entries had been retired upstream.
+- **Corrected context windows** to match the provider API's `context_length`: `gpt-5.5` (200K → 400K), `stepfun/Step-3.5-Flash` (1M → 262K, which previously over-declared the window ~4×), `moonshotai/Kimi-K3.1-Pro` and the `xiaomi/mimo-v2.6-*` models (1,050,000 → 1,048,576). These values are the fallback used when no live catalog is available.
+
 ## 0.4.6 (2026-11-18)
 
 ### Features
