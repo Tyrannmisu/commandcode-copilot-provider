@@ -46,12 +46,7 @@ export function getModelBlacklist(): string[] {
 export function getShowModelsFilter(): ShowModelsFilter {
 	const config = vscode.workspace.getConfiguration(CONFIG_SECTION);
 	const filter = config.get<string>('showModels');
-	if (
-		filter === 'goat' ||
-		filter === 'pro' ||
-		filter === 'max' ||
-		filter === 'provider'
-	) {
+	if (filter === 'goat' || filter === 'pro' || filter === 'max' || filter === 'provider') {
 		return filter;
 	}
 	return 'all';

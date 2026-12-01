@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.8 (2026-12-01)
+
+### Fixes
+
+- **Thinking tiers now follow the live catalog** — the level selector was hardcoded to `Light` / `Standard` / `Deep`, so a model that declares a higher tier upstream could never reach the picker. Tiers are now read from each model's `reasoningEfforts` in `GET /provider/v1/models`, so `Max` (e.g. **DeepSeek V4 Flash**, `V4 Pro`, the `V4.1 Flash` family) and `Extra High` (e.g. **Claude Sonnet 5**, **GPT-5.5**, **Gemini 4 Neon**) are selectable wherever the catalog declares them, and remain absent where it does not. The selected tier is forwarded verbatim as `reasoning_effort`.
+- **The catalog is requested with `view=client`** — the bare `/models` response only returns `id` / `name` / `context_length`; `reasoningEfforts` is only present in the client view. Without the parameter every model fell back to the static tier list, which is why `Max` never appeared.
+- **Defaults always land on a declared tier** — `Standard` remains the default where the catalog lists it; otherwise the middle declared tier is used. This matters for models that skip `medium` (e.g. `deepseek/deepseek-v4-flash` declares `off` / `high` / `max`), which previously defaulted to a tier the upstream never advertised.
+- **Live catalog snapshots re-sync once** — the persisted snapshot now also stores each model's declared tiers, so the version key was bumped and the catalog is fetched a single time on first use. Snapshots written by the pre-release 0.4.8 build (which carried no tier data) are discarded the same way. Use **Command Code: Refresh Models** to re-sync immediately. The static `Light` / `Standard` / `Deep` fallback is unchanged and still applies when no API key is set or the refresh fails.
+
 ## 0.4.7 (2026-12-01)
 
 ### Features

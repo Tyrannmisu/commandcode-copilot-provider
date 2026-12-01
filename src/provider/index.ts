@@ -3,7 +3,12 @@ import { AuthManager } from '../auth';
 import { t } from '../i18n';
 import { logger } from '../logger';
 import { isModelVisibleForPlan, MODELS } from '../models';
-import { getLiveCatalog, liveModelToDefinition, type LiveModelInfo } from './catalog';
+import {
+	applyDeclaredThinking,
+	getLiveCatalog,
+	liveModelToDefinition,
+	type LiveModelInfo,
+} from './catalog';
 import { toChatInfo } from './models';
 import type { ModelDefinition } from '../types';
 import { prepareChatRequest } from './request';
@@ -150,7 +155,18 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 			}
 		}
 
-		return [...MODELS, ...fetchedModels]
+		// Overlay the tiers the catalog declares onto maintained models, so a
+		// model that offers `max` / `xhigh` exposes them in the picker and the
+		// request layer accepts them. Store the resolved definition even when it
+		// is the static one: a refreshed catalog can drop tiers again, and
+		// `modelById` is what validates the effort sent with each request.
+		const maintainedModels = MODELS.map((m) => {
+			const definition = applyDeclaredThinking(m, liveCatalog.get(m.id));
+			this.modelById.set(definition.id, definition);
+			return definition;
+		});
+
+		return [...maintainedModels, ...fetchedModels]
 			.filter((m) => !blacklist.has(m.id))
 			.filter((m) => m.fetched || isModelVisibleForPlan(m.id, planFilter))
 			.map((m) => toChatInfo(m, hasKey, liveCatalog.get(m.id)?.contextLength));

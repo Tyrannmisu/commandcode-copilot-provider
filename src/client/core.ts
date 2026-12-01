@@ -104,6 +104,12 @@ export class CommandCodeClient {
 	/**
 	 * Fetch the live model catalog. Used to confirm the upstream registry
 	 * matches our local `MODELS` list.
+	 *
+	 * `view=client` is required: the bare `/models` response only carries
+	 * `id` / `name` / `context_length`, while the client view additionally
+	 * returns `reasoningEfforts`, which drives the per-model thinking tiers in
+	 * the picker. Mirrors that point at an older API simply ignore the
+	 * parameter.
 	 */
 	async listModels(cancellationToken?: CancellationToken): Promise<ApiModelsResponse> {
 		const controller = new AbortController();
@@ -112,7 +118,7 @@ export class CommandCodeClient {
 		});
 
 		try {
-			const response = await fetch(`${this.baseUrl}/models`, {
+			const response = await fetch(`${this.baseUrl}/models?view=client`, {
 				method: 'GET',
 				headers: this.buildHeaders(),
 				signal: controller.signal,

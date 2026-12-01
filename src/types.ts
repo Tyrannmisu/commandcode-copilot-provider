@@ -8,11 +8,14 @@
  * Reasoning effort values supported by the picker.
  *
  * `none` means "do not send any reasoning parameters" — the model runs in its
- * default non-thinking mode. `low` / `medium` / `high` map directly onto the
+ * default non-thinking mode. The rest map directly onto the
  * OpenAI-compatible `reasoning_effort` field for models that advertise
- * reasoning capability.
+ * reasoning capability. Which of them a model actually offers is taken from
+ * the upstream catalog's `reasoningEfforts` list, so tiers beyond
+ * `low`/`medium`/`high` (notably `xhigh` and `max`) only appear where the
+ * provider declares them.
  */
-export type ReasoningEffort = 'low' | 'medium' | 'high';
+export type ReasoningEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
 export type ThinkingEffort = 'none' | ReasoningEffort;
 
@@ -174,6 +177,14 @@ export interface ApiModelInfo {
 	 * the picker's reported context in step with the upstream registry.
 	 */
 	context_length?: number;
+	/**
+	 * Thinking tiers the upstream declares for this model, e.g.
+	 * `['off', 'high', 'max']`. `off` means thinking can be disabled; every
+	 * other entry is a selectable `reasoning_effort` value. Empty or absent
+	 * means the model advertises no tiers, in which case the registry's
+	 * static capability is used.
+	 */
+	reasoningEfforts?: string[];
 	/**
 	 * Capability hints derived from the model registry. The upstream `/models`
 	 * response is not yet guaranteed to include this — we infer it when known.

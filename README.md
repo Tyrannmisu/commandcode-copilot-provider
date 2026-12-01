@@ -45,6 +45,10 @@ Models that support extended reasoning display a **Thinking effort** selector ri
 - `Light` — minimal reasoning suited to quick adjustments
 - `Standard` — balanced reasoning for general-purpose use
 - `Deep` — thorough reasoning aimed at challenging problems
+- `Extra High` — deeper reasoning for the hardest problems
+- `Max` — maximum reasoning depth, slowest responses
+
+The exact list is per-model: each model offers only the tiers the Command Code catalog declares for it (`reasoningEfforts` in `GET /provider/v1/models`), so a model that tops out at `Deep` won't show `Max`. `Standard` is the default wherever a model supports it; otherwise the middle declared tier is used.
 
 This preference is forwarded to the upstream provider as `reasoning_effort` and scoped to the currently selected model — no separate global configuration needed.
 
@@ -98,59 +102,59 @@ Built entirely on VS Code's extension API and Node.js standard library. There's 
 
 The extension surfaces the full Command Code provider lineup, organized by vendor. Here are some highlights:
 
-| Model                              | Reasoning levels              | Vision | Ideal use case                                             |
-| ---------------------------------- | ----------------------------- | ------ | ---------------------------------------------------------- |
-| **Claude Sonnet 5**                | Off / Light / Standard / Deep | ✅     | Strong balance of speed and capability                     |
-| **Claude Sonnet 5.5**              | Off / Light / Standard / Deep | ✅     | Latest Sonnet — strong speed & capability                  |
-| **Claude Opus 5**                  | Off / Light / Standard / Deep | ✅     | Highest-capability Anthropic model                         |
-| **Claude Opus 5.5**                | Off / Light / Standard / Deep | ✅     | Latest Opus — highest-capability Anthropic model           |
-| **Claude Fable 5.2**               | Off / Light / Standard / Deep | ✅     | Most capable Fable for demanding reasoning & agents (Max)  |
-| **Claude Haiku 5.5**               | Off / Light / Standard / Deep | ✅     | Fastest & most compact, great for quick tasks              |
-| **GPT-5.6-Luna**                   | Off / Light / Standard / Deep | ✅     | Optimized for cost-sensitive workloads                     |
-| **GPT-6 Astra**                    | Off / Light / Standard / Deep | ✅     | Most capable OpenAI model for demanding reasoning & agents |
-| **GPT-6 Luna**                     | Off / Light / Standard / Deep | ✅     | Most efficient OpenAI model for focused, high-volume tasks |
-| **GPT-6 Sol**                      | Off / Light / Standard / Deep | ✅     | Built for complex coding & agentic workflows               |
-| **GPT-6.1 Sol**                    | Off / Light / Standard / Deep | ✅     | Near-Astra performance for complex work at lower cost      |
-| **GPT-6.1 Terra**                  | Off / Light / Standard / Deep | ✅     | Fast, efficient visual reasoning & computer use (Pro+)     |
-| **GPT-6.2 Astra**                  | Off / Light / Standard / Deep | ✅     | Flagship OpenAI model for hardest engineering & research   |
-| **GPT-6.2 Sol**                    | Off / Light / Standard / Deep | ✅     | Efficient versatile model for everyday coding              |
-| **Gemini 3.7 Flash**               | Off / Light / Standard / Deep | ✅     | Fast coding and agent-oriented tasks                       |
-| **Gemini 4 Argon**                 | Off / Light / Standard / Deep | ✅     | Multimodal reasoning for docs & agent workflows (Pro+)     |
-| **Gemini 4 Carbon**                | Off / Light / Standard / Deep | ✅     | Complex software engineering & sustained agent work (Pro+) |
-| **Gemini 4 Neon**                  | Off / Light / Standard / Deep | ✅     | Fast multimodal reasoning for coding & agents (Pro+)       |
-| **DeepSeek V4 Pro**                | Off / Light / Standard / Deep | —      | Long-context reasoning via hybrid attention                |
-| **DeepSeek V4.1 Flash**            | Off / Light / Standard / Deep | ✅     | V4.1 hybrid-attention reasoning with vision                |
-| **DeepSeek V4.1 Flash Fast**       | Off / Light / Standard / Deep | ✅     | High-throughput V4.1 Flash                                 |
-| **DeepSeek V4.1 Flash Ultrafast**  | Off / Light / Standard / Deep | ✅     | Accelerated V4.1 Flash for low latency (GOAT)              |
-| **DeepSeek V4 Flash Vision (exp)** | Off / Light / Standard / Deep | ✅     | Fast reasoning with vision input                           |
-| **Qwen 3.7 Plus**                  | Off / Light / Standard / Deep | ✅     | Cost-effective agentic development                         |
-| **Qwen 3.8 Flash**                 | Off / Light / Standard / Deep | ✅     | Fast low-cost agentic coding & reasoning                   |
-| **Qwen 3.8 Max Prime**             | Off / Light / Standard / Deep | ✅     | High-speed Qwen 3.8 Max with 1.5–2× faster output          |
-| **Qwen 3.8 Omni Flash**            | Off / Light / Standard / Deep | ✅     | Omni-modal understanding & multimedia agentic work         |
-| **Qwen 4 Max**                     | Off / Light / Standard / Deep | ✅     | Flagship coding, agentic & knowledge work (1M context)     |
-| **MiMo V2.6 Pro**                  | Off / Light / Standard / Deep | ✅     | Flagship multimodal agentic coding (1.05M context)         |
-| **MiMo V2.6 Flash**                | Off / Light / Standard / Deep | ✅     | Efficient multimodal agentic coding (1.05M context)        |
-| **Muse Ember**                     | Off / Light / Standard / Deep | ✅     | Low-cost multimodal reasoning & agentic work (GOAT)        |
-| **Muse Wonder**                    | Off / Light / Standard / Deep | ✅     | Frontier coding & long-running agents (Max plans)          |
-| **Muse Spark Open**                | Off / Light / Standard / Deep | ✅     | Open-weight Muse Spark for coding & agentic workflows      |
-| **MiniMax M3.1 Flash**             | Off / Light / Standard / Deep | ✅     | Multimodal coding with tunable thinking depth              |
-| **LongCat 2.0**                    | Off / Light / Standard / Deep | —      | Trillion-parameter agentic coding with 1M context          |
-| **Step 5**                         | Off / Light / Standard / Deep | ✅     | Flagship agentic coding with 1M context                    |
-| **Nemotron 3.5 Super VL**          | Off / Light / Standard / Deep | ✅     | Open vision-language model for coding & documents (262K)   |
-| **Inkling 2 Mini**                 | Off / Light / Standard / Deep | ✅     | Compact multimodal reasoning with 1M context               |
-| **Ling 3.1 Flash**                 | Off / Light / Standard / Deep | —      | Hybrid-reasoning MoE for coding & tool-using agents (262K) |
-| **Ling 3.1 Flash 1019**            | Off / Light / Standard / Deep | —      | Hybrid-reasoning MoE for coding & tool-using agents (1M)   |
-| **Kimi K3**                        | Off / Light / Standard / Deep | ✅     | 1M-token context for knowledge-heavy work                  |
-| **Kimi K3.1 Pro**                  | Off / Light / Standard / Deep | ✅     | Frontier reasoning & agentic coding (1.05M context)        |
-| **Ornith 1.5 122B**                | Off / Light / Standard / Deep | ✅     | Open-weight MoE for fast agentic coding (262K context)     |
-| **Mistral Large 4**                | Off / Light / Standard / Deep | ✅     | Frontier open-weight multimodal coding & analysis          |
-| **Grok 4.5**                       | Off / Light / Standard / Deep | ✅     | xAI's top model for development tasks                      |
-| **Grok 4.7**                       | Off / Light / Standard / Deep | ✅     | Coding and knowledge work, built for multi-hour tasks      |
-| **Tencent Hy4**                    | Off / Light / Standard / Deep | ✅     | Long-horizon agentic coding with vision (GOAT)             |
-| **Tencent Hy4 Flash**              | Off / Light / Standard / Deep | ✅     | Ultra-cheap Hy4 for coding & agentic work (GOAT)           |
-| **GLM-5.3**                        | Off / Light / Standard / Deep | —      | Frontier reasoning with 1M context                         |
-| **GLM-5.3 Flash**                  | Off / Light / Standard / Deep | —      | Fast, affordable GLM coding with 1M context                |
-| **GLM-5.3 FlashX**                 | Off / Light / Standard / Deep | ✅     | High-speed GLM-5.3 Flash with 1M context                   |
+| Model                              | Reasoning levels                                 | Vision | Ideal use case                                             |
+| ---------------------------------- | ------------------------------------------------ | ------ | ---------------------------------------------------------- |
+| **Claude Sonnet 5**                | Off / Light / Standard / Deep / Extra High / Max | ✅      | Strong balance of speed and capability                     |
+| **Claude Sonnet 5.5**              | Off / Light / Standard / Deep / Extra High / Max | ✅      | Latest Sonnet — strong speed & capability                  |
+| **Claude Opus 5**                  | Off / Light / Standard / Deep / Extra High / Max | ✅      | Highest-capability Anthropic model                         |
+| **Claude Opus 5.5**                | Off / Light / Standard / Deep / Extra High / Max | ✅      | Latest Opus — highest-capability Anthropic model           |
+| **Claude Fable 5.2**               | Off / Light / Standard / Deep / Extra High / Max | ✅      | Most capable Fable for demanding reasoning & agents (Max)  |
+| **Claude Haiku 5.5**               | Off / Light / Standard / Deep / Extra High / Max | ✅      | Fastest & most compact, great for quick tasks              |
+| **GPT-5.6-Luna**                   | Off / Light / Standard / Deep / Extra High / Max | ✅      | Optimized for cost-sensitive workloads                     |
+| **GPT-6 Astra**                    | Off / Light / Standard / Deep / Extra High / Max | ✅      | Most capable OpenAI model for demanding reasoning & agents |
+| **GPT-6 Luna**                     | Off / Light / Standard / Deep / Extra High / Max | ✅      | Most efficient OpenAI model for focused, high-volume tasks |
+| **GPT-6 Sol**                      | Off / Light / Standard / Deep / Extra High / Max | ✅      | Built for complex coding & agentic workflows               |
+| **GPT-6.1 Sol**                    | Off / Light / Standard / Deep / Extra High / Max | ✅      | Near-Astra performance for complex work at lower cost      |
+| **GPT-6.1 Terra**                  | Off / Light / Standard / Deep / Extra High / Max | ✅      | Fast, efficient visual reasoning & computer use (Pro+)     |
+| **GPT-6.2 Astra**                  | Off / Light / Standard / Deep / Extra High / Max | ✅      | Flagship OpenAI model for hardest engineering & research   |
+| **GPT-6.2 Sol**                    | Off / Light / Standard / Deep / Extra High / Max | ✅      | Efficient versatile model for everyday coding              |
+| **Gemini 3.7 Flash**               | Off / Light / Standard / Deep                    | ✅      | Fast coding and agent-oriented tasks                       |
+| **Gemini 4 Argon**                 | Off / Light / Standard / Deep                    | ✅      | Multimodal reasoning for docs & agent workflows (Pro+)     |
+| **Gemini 4 Carbon**                | Off / Light / Standard / Deep                    | ✅      | Complex software engineering & sustained agent work (Pro+) |
+| **Gemini 4 Neon**                  | Off / Light / Standard / Deep / Extra High       | ✅      | Fast multimodal reasoning for coding & agents (Pro+)       |
+| **DeepSeek V4 Pro**                | Off / Deep / Max                                 | —      | Long-context reasoning via hybrid attention                |
+| **DeepSeek V4.1 Flash**            | Off / Light / Deep / Max                         | ✅      | V4.1 hybrid-attention reasoning with vision                |
+| **DeepSeek V4.1 Flash Fast**       | Off / Light / Deep / Max                         | ✅      | High-throughput V4.1 Flash                                 |
+| **DeepSeek V4.1 Flash Ultrafast**  | Off / Light / Deep / Max                         | ✅      | Accelerated V4.1 Flash for low latency (GOAT)              |
+| **DeepSeek V4 Flash Vision (exp)** | Off / Deep / Max                                 | ✅      | Fast reasoning with vision input                           |
+| **Qwen 3.7 Plus**                  | Off / Light / Standard / Deep                    | ✅      | Cost-effective agentic development                         |
+| **Qwen 3.8 Flash**                 | Off / Light / Standard / Extra High              | ✅      | Fast low-cost agentic coding & reasoning                   |
+| **Qwen 3.8 Max Prime**             | Off / Light / Standard / Extra High              | ✅      | High-speed Qwen 3.8 Max with 1.5–2× faster output          |
+| **Qwen 3.8 Omni Flash**            | Off / Light / Standard / Extra High              | ✅      | Omni-modal understanding & multimedia agentic work         |
+| **Qwen 4 Max**                     | Off / Light / Deep / Extra High                  | ✅      | Flagship coding, agentic & knowledge work (1M context)     |
+| **MiMo V2.6 Pro**                  | Off / Light / Standard / Deep                    | ✅      | Flagship multimodal agentic coding (1.05M context)         |
+| **MiMo V2.6 Flash**                | Off / Light / Standard / Deep                    | ✅      | Efficient multimodal agentic coding (1.05M context)        |
+| **Muse Ember**                     | Off / Light / Standard / Deep / Extra High / Max | ✅      | Low-cost multimodal reasoning & agentic work (GOAT)        |
+| **Muse Wonder**                    | Off / Light / Standard / Deep / Extra High       | ✅      | Frontier coding & long-running agents (Max plans)          |
+| **Muse Spark Open**                | Off / Light / Standard / Deep                    | ✅      | Open-weight Muse Spark for coding & agentic workflows      |
+| **MiniMax M3.1 Flash**             | Off / Light / Standard / Deep / Extra High / Max | ✅      | Multimodal coding with tunable thinking depth              |
+| **LongCat 2.0**                    | Off / Light / Standard / Deep                    | —      | Trillion-parameter agentic coding with 1M context          |
+| **Step 5**                         | Off / Light / Standard / Deep / Extra High / Max | ✅      | Flagship agentic coding with 1M context                    |
+| **Nemotron 3.5 Super VL**          | Off / Light / Standard / Deep                    | ✅      | Open vision-language model for coding & documents (262K)   |
+| **Inkling 2 Mini**                 | Off / Light / Standard / Deep / Max              | ✅      | Compact multimodal reasoning with 1M context               |
+| **Ling 3.1 Flash**                 | Off / Light / Standard / Deep                    | —      | Hybrid-reasoning MoE for coding & tool-using agents (262K) |
+| **Ling 3.1 Flash 1019**            | Off / Light / Standard / Deep                    | —      | Hybrid-reasoning MoE for coding & tool-using agents (1M)   |
+| **Kimi K3**                        | Off / Light / Deep / Max                         | ✅      | 1M-token context for knowledge-heavy work                  |
+| **Kimi K3.1 Pro**                  | Off / Light / Deep / Max                         | ✅      | Frontier reasoning & agentic coding (1.05M context)        |
+| **Ornith 1.5 122B**                | Off / Light / Standard / Deep                    | ✅      | Open-weight MoE for fast agentic coding (262K context)     |
+| **Mistral Large 4**                | Off / Light / Standard / Deep                    | ✅      | Frontier open-weight multimodal coding & analysis          |
+| **Grok 4.5**                       | Off / Light / Standard / Deep                    | ✅      | xAI's top model for development tasks                      |
+| **Grok 4.7**                       | Off / Light / Standard / Deep / Extra High       | ✅      | Coding and knowledge work, built for multi-hour tasks      |
+| **Tencent Hy4**                    | Off / Light / Standard / Deep                    | ✅      | Long-horizon agentic coding with vision (GOAT)             |
+| **Tencent Hy4 Flash**              | Off / Deep                                       | ✅      | Ultra-cheap Hy4 for coding & agentic work (GOAT)           |
+| **GLM-5.3**                        | Off / Light / Deep / Max                         | —      | Frontier reasoning with 1M context                         |
+| **GLM-5.3 Flash**                  | Off / Light / Deep / Max                         | —      | Fast, affordable GLM coding with 1M context                |
+| **GLM-5.3 FlashX**                 | Off / Light / Deep / Max                         | ✅      | High-speed GLM-5.3 Flash with 1M context                   |
 
 102 models from 20 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
 

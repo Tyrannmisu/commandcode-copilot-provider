@@ -8,18 +8,73 @@ import type {
 } from './types';
 
 /**
+ * Thinking tiers assumed for a reasoning model when the live catalog does not
+ * declare any. The catalog's `reasoningEfforts` list supersedes this wherever
+ * it is available, so `xhigh` and `max` surface only on models that really
+ * offer them.
+ */
+const DEFAULT_EFFORTS: readonly ReasoningEffort[] = ['low', 'medium', 'high'];
+
+/**
+ * Canonical picker order. The upstream catalog lists tiers in its own order
+ * and may skip values, so declared lists are re-sorted through this.
+ */
+const EFFORT_ORDER: readonly ReasoningEffort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
+
+/**
  * Standard capability set for OpenAI-compatible reasoning models served by
  * Command Code: tool calling enabled, no native vision unless the underlying
  * model supports it (annotated per-entry below), and a 4-level thinking
  * effort selector.
  */
 const THINKING: ThinkingCapability = {
-	supportedEfforts: ['low', 'medium', 'high'] as const,
+	supportedEfforts: DEFAULT_EFFORTS,
 	defaultEffort: 'medium' as ReasoningEffort,
 	canDisable: true,
 };
 
 const NO_THINKING = false;
+
+/**
+ * Keep the tiers from an upstream `reasoningEfforts` list that this extension
+ * can render, in picker order. `off` is not an effort value — it is expressed
+ * through `ThinkingCapability.canDisable` — and unrecognized tiers are dropped
+ * so a provider-side rename can never produce an unlabelled dropdown entry.
+ */
+export function normalizeReasoningEfforts(
+	declared: readonly string[] | undefined,
+): ReasoningEffort[] {
+	if (!declared || declared.length === 0) {
+		return [];
+	}
+	const seen = new Set(declared);
+	return EFFORT_ORDER.filter((effort) => seen.has(effort));
+}
+
+/**
+ * Build a thinking capability from the tiers a model declares. Returns
+ * `undefined` when nothing usable is declared, so callers keep the static
+ * registry capability instead.
+ *
+ * `canDisable` stays `true`: the `Off` option omits `reasoning_effort` rather
+ * than naming a tier, so it works regardless of what the catalog lists.
+ *
+ * The default prefers `medium` (the long-standing default) and otherwise takes
+ * the middle declared tier. Picking a declared tier matters: upstream only
+ * promises the values it lists, so defaulting to an undeclared `medium` would
+ * send a tier the model never advertised.
+ */
+export function thinkingCapabilityFor(
+	efforts: readonly ReasoningEffort[],
+): ThinkingCapability | undefined {
+	if (efforts.length === 0) {
+		return undefined;
+	}
+	const defaultEffort = efforts.includes('medium')
+		? 'medium'
+		: efforts[Math.floor((efforts.length - 1) / 2)];
+	return { supportedEfforts: efforts, defaultEffort, canDisable: true };
+}
 
 /**
  * Compile-time model registry. Mirrors the catalog exposed by Command Code.

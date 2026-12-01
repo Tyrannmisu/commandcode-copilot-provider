@@ -4,7 +4,8 @@ import { CommandCodeClient, ZDR_HEADER } from '../client';
 import { getBaseUrl, getZdrEnabled } from '../config';
 import { FAMILY, TOOLS_LIMIT } from '../consts';
 import { logger } from '../logger';
-import type { ModelDefinition, ThinkingCapability } from '../types';
+import { normalizeReasoningEfforts, thinkingCapabilityFor } from '../models';
+import type { ApiModelInfo, ModelDefinition, ReasoningEffort, ThinkingCapability } from '../types';
 
 /**
  * Live model-catalog sync (fetch-once, refresh-on-demand).
@@ -27,8 +28,14 @@ import type { ModelDefinition, ThinkingCapability } from '../types';
  * registry (empty map), so this module never throws or blocks the picker.
  */
 
-/** Bump this when the persisted snapshot shape changes. */
-const CATALOG_STATE_VERSION = 'v2';
+/**
+ * Bump this when the persisted snapshot shape changes — or when an earlier
+ * snapshot was built from a request that omitted fields the picker needs
+ * (v3 was captured from `/models` without `view=client`, so it carries no
+ * `reasoningEfforts`). A bump discards the stale snapshot and forces exactly
+ * one re-fetch on the next picker load.
+ */
+const CATALOG_STATE_VERSION = 'v4';
 
 /** Prefix for the globalState key; the base URL is appended so each endpoint keeps its own snapshot. */
 const CATALOG_STATE_KEY_PREFIX = 'commandcode-copilot.liveCatalog';
@@ -48,6 +55,8 @@ const LIVE_DEFAULT_THINKING: ThinkingCapability = {
 export interface LiveModelInfo {
 	readonly name: string;
 	readonly contextLength: number;
+	/** Thinking tiers the upstream declares, normalized to picker order. */
+	readonly efforts?: readonly ReasoningEffort[];
 }
 
 /** Session-scoped copy so repeated picker reads don't touch globalState every time. */
@@ -59,6 +68,24 @@ function stateKey(): string {
 	return `${CATALOG_STATE_KEY_PREFIX}:${CATALOG_STATE_VERSION}:${getBaseUrl()}`;
 }
 
+/**
+ * Turn one `GET /models` entry into a snapshot record, or `undefined` when the
+ * entry is unusable (no id / no positive `context_length`). Declared thinking
+ * tiers are normalized here so every consumer — the picker and the request
+ * layer — sees the same ordered list the extension can actually render.
+ */
+export function apiModelToLiveInfo(model: ApiModelInfo | undefined): LiveModelInfo | undefined {
+	if (model?.id && typeof model.context_length === 'number' && model.context_length > 0) {
+		const efforts = normalizeReasoningEfforts(model.reasoningEfforts);
+		return {
+			name: typeof model.name === 'string' && model.name ? model.name : model.id,
+			contextLength: model.context_length,
+			...(efforts.length > 0 ? { efforts } : {}),
+		};
+	}
+	return undefined;
+}
+
 function readPersisted(globalState: Memento): ReadonlyMap<string, LiveModelInfo> | undefined {
 	const raw = globalState.get<Record<string, LiveModelInfo>>(stateKey());
 	if (!raw) {
@@ -67,9 +94,11 @@ function readPersisted(globalState: Memento): ReadonlyMap<string, LiveModelInfo>
 	const map = new Map<string, LiveModelInfo>();
 	for (const [id, info] of Object.entries(raw)) {
 		if (id && info && typeof info.contextLength === 'number' && info.contextLength > 0) {
+			const efforts = normalizeReasoningEfforts(info.efforts);
 			map.set(id, {
 				name: typeof info.name === 'string' && info.name ? info.name : id,
 				contextLength: info.contextLength,
+				...(efforts.length > 0 ? { efforts } : {}),
 			});
 		}
 	}
@@ -124,6 +153,10 @@ export function liveModelToDefinition(id: string, info: LiveModelInfo): ModelDef
 	const maxOutputTokens = defaultOutputTokensForContext(info.contextLength);
 	const shortVersion = id.slice(id.lastIndexOf('/') + 1) || 'live';
 	const isFree = isFreeModelId(id);
+	// Prefer the tiers the catalog declares so auto-discovered models expose
+	// the same levels as maintained ones; fall back to the conservative
+	// default when the catalog is silent.
+	const thinking = thinkingCapabilityFor(normalizeReasoningEfforts(info.efforts));
 	return {
 		id,
 		name: isFree ? `${info.name} (fetched, free)` : `${info.name} (fetched)`,
@@ -135,10 +168,40 @@ export function liveModelToDefinition(id: string, info: LiveModelInfo): ModelDef
 		capabilities: {
 			toolCalling: TOOLS_LIMIT,
 			imageInput: true,
-			thinking: LIVE_DEFAULT_THINKING,
+			thinking: thinking ?? LIVE_DEFAULT_THINKING,
 		},
 		category: 'Live',
 		fetched: true,
+	};
+}
+
+/**
+ * Apply the tiers the live catalog declares to a registry model.
+ *
+ * The static registry shares one capability object across most entries, so
+ * without this every model would advertise the same tiers. Models flagged as
+ * non-thinking (`thinking: false`) are left alone — the catalog reports no
+ * tiers for them anyway. When the catalog declares nothing usable the original
+ * definition is returned, keeping today's `low`/`medium`/`high` fallback.
+ *
+ * Returns a new definition because the result is cached in the provider's
+ * `modelById`, which also validates the effort the user picked at request
+ * time — so the picker and the request layer must agree on the tier list.
+ */
+export function applyDeclaredThinking(
+	model: ModelDefinition,
+	info: LiveModelInfo | undefined,
+): ModelDefinition {
+	if (!model.capabilities.thinking) {
+		return model;
+	}
+	const thinking = thinkingCapabilityFor(normalizeReasoningEfforts(info?.efforts));
+	if (!thinking) {
+		return model;
+	}
+	return {
+		...model,
+		capabilities: { ...model.capabilities, thinking },
 	};
 }
 
@@ -163,11 +226,9 @@ async function fetchLiveCatalog(
 
 		const models = new Map<string, LiveModelInfo>();
 		for (const model of response.data ?? []) {
-			if (model?.id && typeof model.context_length === 'number' && model.context_length > 0) {
-				models.set(model.id, {
-					name: typeof model.name === 'string' && model.name ? model.name : model.id,
-					contextLength: model.context_length,
-				});
+			const info = apiModelToLiveInfo(model);
+			if (info && model?.id) {
+				models.set(model.id, info);
 			}
 		}
 		return models.size > 0 ? models : undefined;

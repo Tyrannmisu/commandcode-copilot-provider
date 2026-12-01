@@ -37,6 +37,10 @@ const zh: Translations = {
 	'thinking.medium.desc': '推荐日常使用',
 	'thinking.high': '深度',
 	'thinking.high.desc': '深度推理，适合复杂任务',
+	'thinking.xhigh': '极高',
+	'thinking.xhigh.desc': '超深度推理，适合最难的问题',
+	'thinking.max': '最大',
+	'thinking.max.desc': '最高推理强度，耗时最长',
 
 	// Capabilities — short labels shown next to model names in the picker
 	'capability.vision': '视觉',
@@ -117,6 +121,10 @@ const en: Translations = {
 	'thinking.medium.desc': 'Recommended for everyday use',
 	'thinking.high': 'Deep',
 	'thinking.high.desc': 'Deep reasoning for complex tasks',
+	'thinking.xhigh': 'Extra High',
+	'thinking.xhigh.desc': 'Extra-deep reasoning for the hardest problems',
+	'thinking.max': 'Max',
+	'thinking.max.desc': 'Maximum reasoning depth, slowest responses',
 
 	// Capabilities — short labels shown next to model names in the picker
 	'capability.vision': 'Vision',
