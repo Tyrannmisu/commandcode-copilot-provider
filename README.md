@@ -15,7 +15,7 @@ Access Command Code models directly inside Copilot Chat — no new UI, no workfl
 
 ### Complete model catalog in the picker
 
-Every model available through Command Code's provider API appears right next to built-in options in the Copilot Chat selector — including Claude Opus 5/5.5, Claude Sonnet 5/5.5, GPT-5.5/5.6/6 (incl. 6.2 Astra/Sol), Gemini 3.7 Flash/4 Neon, DeepSeek V4 Pro/Flash (incl. V4.1 Flash, Flash Fast and Flash Ultrafast), Kimi K3, Qwen 3.8 Max/Max Prime/Flash/Omni Flash, Qwen 4 Max, Tencent Hy4/Hy4 Flash, MiMo V2.6 Pro/Flash, GLM-5.3 Flash/FlashX, Step 5, Grok 4.7, and many others. You can swap models in the middle of a conversation without resetting context.
+Every model available through Command Code's provider API appears right next to built-in options in the Copilot Chat selector — including Claude Opus 5/5.5, Claude Sonnet 5/5.5, GPT-5.5/5.6/6 (incl. 6.2 Astra/Sol), Gemini 3.7 Flash/4 Neon, DeepSeek V4 Pro/Flash (incl. V4.1 Flash, Flash Fast and Flash Ultrafast), Kimi K3, Qwen 3.8 Max/Max Prime/Flash/Omni Flash, Qwen 4 Max, Tencent Hy4/Hy4 Flash, MiMo V2.6 Pro/Flash, GLM-5.3 Flash/FlashX, GLM-5.4, Amazon Ergo 1.0, Step 5, Grok 4.7, and many others. You can swap models in the middle of a conversation without resetting context.
 
 ### Live model discovery
 
@@ -127,6 +127,7 @@ The extension surfaces the full Command Code provider lineup, organized by vendo
 | **DeepSeek V4.1 Flash Fast**       | Off / Light / Deep / Max                         | ✅      | High-throughput V4.1 Flash                                 |
 | **DeepSeek V4.1 Flash Ultrafast**  | Off / Light / Deep / Max                         | ✅      | Accelerated V4.1 Flash for low latency (GOAT)              |
 | **DeepSeek V4 Flash Vision (exp)** | Off / Deep / Max                                 | ✅      | Fast reasoning with vision input                           |
+| **Ergo 1.0**                       | Off / Light / Standard / Deep / Extra High / Max | —      | Amazon's 1M-context reasoning with tool calling (GOAT)     |
 | **Qwen 3.7 Plus**                  | Off / Light / Standard / Deep                    | ✅      | Cost-effective agentic development                         |
 | **Qwen 3.8 Flash**                 | Off / Light / Standard / Extra High              | ✅      | Fast low-cost agentic coding & reasoning                   |
 | **Qwen 3.8 Max Prime**             | Off / Light / Standard / Extra High              | ✅      | High-speed Qwen 3.8 Max with 1.5–2× faster output          |
@@ -155,8 +156,9 @@ The extension surfaces the full Command Code provider lineup, organized by vendo
 | **GLM-5.3**                        | Off / Light / Deep / Max                         | —      | Frontier reasoning with 1M context                         |
 | **GLM-5.3 Flash**                  | Off / Light / Deep / Max                         | —      | Fast, affordable GLM coding with 1M context                |
 | **GLM-5.3 FlashX**                 | Off / Light / Deep / Max                         | ✅      | High-speed GLM-5.3 Flash with 1M context                   |
+| **GLM-5.4**                        | Off / Light / Deep / Max                         | ✅      | Flagship GLM for coding and agents with 1M context         |
 
-102 models from 20 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
+104 models from 21 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
 
 ## Extension settings
 

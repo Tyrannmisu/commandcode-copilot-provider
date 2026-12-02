@@ -232,6 +232,20 @@ export const MODELS: ModelDefinition[] = [
 		category: 'Alibaba',
 	},
 
+	// ---- Amazon ----
+	{
+		id: 'amazon/ergo-1.0',
+		name: 'Ergo 1.0',
+		family: FAMILY,
+		version: '1.0',
+		detail: '1M context, adjustable reasoning, tool calling',
+		// 1M total context window (1048576) minus 128K reserved for output.
+		maxInputTokens: 917504,
+		maxOutputTokens: 131072,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: false, thinking: THINKING },
+		category: 'Amazon',
+	},
+
 	// ---- Anthropic ----
 	{
 		id: 'claude-fable-5',
@@ -1300,6 +1314,18 @@ export const MODELS: ModelDefinition[] = [
 		// 1M total context window (1000000) minus 32K reserved for output.
 		maxInputTokens: 968000,
 		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'Z AI',
+	},
+	{
+		id: 'zai-org/GLM-5.4',
+		name: 'GLM-5.4',
+		family: FAMILY,
+		version: '5.4',
+		detail: 'flagship GLM for coding and agents with 1M context',
+		// 1M total context window (1000000) minus 128K reserved for output.
+		maxInputTokens: 872000,
+		maxOutputTokens: 128000,
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Z AI',
 	},

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.9 (2026-12-02)
+
+### Features
+
+- **Ergo 1.0** added to the maintained model registry — Amazon's 1M-context reasoning model with adjustable thinking depth and tool calling, surfaced with verified tool-calling and thinking-effort capabilities in the picker (reasoning only, no vision). Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **GLM-5.4** added to the maintained model registry — the flagship GLM for coding and agents, with a 1M context window and native vision, surfaced with verified tool-calling, vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+
 ## 0.4.8 (2026-12-01)
 
 ### Fixes
