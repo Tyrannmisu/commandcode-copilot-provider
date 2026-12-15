@@ -36,6 +36,8 @@ export class CommandCodeRequestError extends Error {
 	readonly baseUrl?: string;
 	readonly status?: number;
 	readonly code?: string;
+	/** Upstream error `param` field (e.g. `reasoning_effort`), when reported. */
+	readonly param?: string;
 
 	constructor(options: {
 		message: string;
@@ -45,6 +47,7 @@ export class CommandCodeRequestError extends Error {
 		baseUrl?: string;
 		status?: number;
 		code?: string;
+		param?: string;
 		cause?: unknown;
 	}) {
 		super(options.message, { cause: options.cause });
@@ -55,6 +58,7 @@ export class CommandCodeRequestError extends Error {
 		this.baseUrl = options.baseUrl;
 		this.status = options.status;
 		this.code = options.code;
+		this.param = options.param;
 	}
 }
 
@@ -66,6 +70,7 @@ export async function createHttpError(
 	const responseText = await response.text();
 	const serverMessage = extractServerMessage(responseText);
 	const serverCode = extractServerCode(responseText);
+	const serverParam = extractServerParam(responseText);
 	const userSummary = getHttpErrorMessage(
 		response.status,
 		serverMessage,
@@ -79,6 +84,7 @@ export async function createHttpError(
 		baseUrl,
 		status: response.status,
 		code: serverCode ?? `HTTP_${response.status}`,
+		param: serverParam,
 		diagnosticMessage: joinDiagnosticParts(
 			`kind=http`,
 			`status=${response.status}`,
@@ -219,6 +225,21 @@ function extractServerCode(responseText: string): string | undefined {
 		const parsed: unknown = JSON.parse(trimmed);
 		const error = getObjectProperty(parsed, 'error');
 		return getStringProperty(error, 'code') ?? getStringProperty(error, 'type');
+	} catch {
+		return undefined;
+	}
+}
+
+function extractServerParam(responseText: string): string | undefined {
+	const trimmed = responseText.trim();
+	if (!trimmed) {
+		return undefined;
+	}
+
+	try {
+		const parsed: unknown = JSON.parse(trimmed);
+		const error = getObjectProperty(parsed, 'error');
+		return getStringProperty(error, 'param') ?? getStringProperty(parsed, 'param');
 	} catch {
 		return undefined;
 	}

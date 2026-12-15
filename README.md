@@ -15,7 +15,7 @@ Access Command Code models directly inside Copilot Chat — no new UI, no workfl
 
 ### Complete model catalog in the picker
 
-Every model available through Command Code's provider API appears right next to built-in options in the Copilot Chat selector — including Claude Opus 5/5.5, Claude Sonnet 5/5.5, GPT-5.5/5.6/6 (incl. 6.2 Astra/Sol), Gemini 3.7 Flash/4 Neon, DeepSeek V4 Pro/Flash (incl. V4.1 Flash, Flash Fast and Flash Ultrafast), Kimi K3, Qwen 3.8 Max/Max Prime/Flash/Omni Flash, Qwen 4 Max, Tencent Hy4/Hy4 Flash, MiMo V2.6 Pro/Flash, GLM-5.3 Flash/FlashX, GLM-5.4, Amazon Ergo 1.0, Step 5, Grok 4.7, and many others. You can swap models in the middle of a conversation without resetting context.
+Every model available through Command Code's provider API appears right next to built-in options in the Copilot Chat selector — including Claude Opus 5/5.5, Claude Sonnet 5/5.5, GPT-5.5/5.6/6 (incl. 6.2 Astra/Sol, 6.3 Astra), Gemini 3.7 Flash/4 Neon, DeepSeek V4 Pro/Flash (incl. V4.1 Flash, Flash Fast and Flash Ultrafast), Kimi K3, Qwen 3.8 Max/Max Prime/Flash/Omni Flash, Qwen 4 Max, Tencent Hy4/Hy4 Flash, MiMo V2.6 Pro/Flash, GLM-5.3 Flash/FlashX, GLM-5.4, Amazon Ergo 1.0, Step 5, Grok 4.7, and many others. You can swap models in the middle of a conversation without resetting context.
 
 ### Live model discovery
 
@@ -48,9 +48,9 @@ Models that support extended reasoning display a **Thinking effort** selector ri
 - `Extra High` — deeper reasoning for the hardest problems
 - `Max` — maximum reasoning depth, slowest responses
 
-The exact list is per-model: each model offers only the tiers the Command Code catalog declares for it (`reasoningEfforts` in `GET /provider/v1/models`), so a model that tops out at `Deep` won't show `Max`. `Standard` is the default wherever a model supports it; otherwise the middle declared tier is used.
+The exact list is per-model: each model offers only the tiers the Command Code catalog declares for it (`reasoningEfforts` in `GET /provider/v1/models`), so a model that tops out at `Deep` won't show `Max`, and `Off` is only offered when the catalog declares `off`. `Standard` is the default wherever a model supports it; otherwise the middle declared tier is used.
 
-This preference is forwarded to the upstream provider as `reasoning_effort` and scoped to the currently selected model — no separate global configuration needed.
+This preference is forwarded to the upstream provider as `reasoning_effort` and scoped to the currently selected model — no separate global configuration needed. Choosing `Off` sends `reasoning_effort: "off"`; omitting the field is not enough because thinking-capable models default to reasoning upstream.
 
 <p align="center">
   <img src="resources/screenshots/picker.png" alt="Command Code models in the Copilot Chat model picker with per-model Thinking effort dropdowns" width="800">
@@ -118,6 +118,7 @@ The extension surfaces the full Command Code provider lineup, organized by vendo
 | **GPT-6.1 Terra**                  | Off / Light / Standard / Deep / Extra High / Max | ✅      | Fast, efficient visual reasoning & computer use (Pro+)     |
 | **GPT-6.2 Astra**                  | Off / Light / Standard / Deep / Extra High / Max | ✅      | Flagship OpenAI model for hardest engineering & research   |
 | **GPT-6.2 Sol**                    | Off / Light / Standard / Deep / Extra High / Max | ✅      | Efficient versatile model for everyday coding              |
+| **GPT-6.3 Astra**                  | Off / Light / Standard / Deep / Extra High / Max | ✅      | OpenAI flagship for coding, visual design & research       |
 | **Gemini 3.7 Flash**               | Off / Light / Standard / Deep                    | ✅      | Fast coding and agent-oriented tasks                       |
 | **Gemini 4 Argon**                 | Off / Light / Standard / Deep                    | ✅      | Multimodal reasoning for docs & agent workflows (Pro+)     |
 | **Gemini 4 Carbon**                | Off / Light / Standard / Deep                    | ✅      | Complex software engineering & sustained agent work (Pro+) |
@@ -158,7 +159,7 @@ The extension surfaces the full Command Code provider lineup, organized by vendo
 | **GLM-5.3 FlashX**                 | Off / Light / Deep / Max                         | ✅      | High-speed GLM-5.3 Flash with 1M context                   |
 | **GLM-5.4**                        | Off / Light / Deep / Max                         | ✅      | Flagship GLM for coding and agents with 1M context         |
 
-104 models from 21 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
+105 models from 21 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
 
 ## Extension settings
 

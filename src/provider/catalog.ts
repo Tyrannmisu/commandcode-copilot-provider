@@ -4,7 +4,7 @@ import { CommandCodeClient, ZDR_HEADER } from '../client';
 import { getBaseUrl, getZdrEnabled } from '../config';
 import { FAMILY, TOOLS_LIMIT } from '../consts';
 import { logger } from '../logger';
-import { normalizeReasoningEfforts, thinkingCapabilityFor } from '../models';
+import { declaresThinkingOff, normalizeReasoningEfforts, thinkingCapabilityFor } from '../models';
 import type { ApiModelInfo, ModelDefinition, ReasoningEffort, ThinkingCapability } from '../types';
 
 /**
@@ -32,10 +32,11 @@ import type { ApiModelInfo, ModelDefinition, ReasoningEffort, ThinkingCapability
  * Bump this when the persisted snapshot shape changes — or when an earlier
  * snapshot was built from a request that omitted fields the picker needs
  * (v3 was captured from `/models` without `view=client`, so it carries no
- * `reasoningEfforts`). A bump discards the stale snapshot and forces exactly
- * one re-fetch on the next picker load.
+ * `reasoningEfforts`; v4 stored tiers but not whether the model declares
+ * `off`). A bump discards the stale snapshot and forces exactly one re-fetch
+ * on the next picker load.
  */
-const CATALOG_STATE_VERSION = 'v4';
+const CATALOG_STATE_VERSION = 'v5';
 
 /** Prefix for the globalState key; the base URL is appended so each endpoint keeps its own snapshot. */
 const CATALOG_STATE_KEY_PREFIX = 'commandcode-copilot.liveCatalog';
@@ -57,6 +58,8 @@ export interface LiveModelInfo {
 	readonly contextLength: number;
 	/** Thinking tiers the upstream declares, normalized to picker order. */
 	readonly efforts?: readonly ReasoningEffort[];
+	/** True when the upstream declares `off`, i.e. thinking can be disabled. */
+	readonly canDisable?: boolean;
 }
 
 /** Session-scoped copy so repeated picker reads don't touch globalState every time. */
@@ -77,10 +80,11 @@ function stateKey(): string {
 export function apiModelToLiveInfo(model: ApiModelInfo | undefined): LiveModelInfo | undefined {
 	if (model?.id && typeof model.context_length === 'number' && model.context_length > 0) {
 		const efforts = normalizeReasoningEfforts(model.reasoningEfforts);
+		const canDisable = declaresThinkingOff(model.reasoningEfforts);
 		return {
 			name: typeof model.name === 'string' && model.name ? model.name : model.id,
 			contextLength: model.context_length,
-			...(efforts.length > 0 ? { efforts } : {}),
+			...(efforts.length > 0 ? { efforts, ...(canDisable ? { canDisable: true } : {}) } : {}),
 		};
 	}
 	return undefined;
@@ -98,7 +102,9 @@ function readPersisted(globalState: Memento): ReadonlyMap<string, LiveModelInfo>
 			map.set(id, {
 				name: typeof info.name === 'string' && info.name ? info.name : id,
 				contextLength: info.contextLength,
-				...(efforts.length > 0 ? { efforts } : {}),
+				...(efforts.length > 0
+					? { efforts, ...(info.canDisable === true ? { canDisable: true } : {}) }
+					: {}),
 			});
 		}
 	}
@@ -156,7 +162,10 @@ export function liveModelToDefinition(id: string, info: LiveModelInfo): ModelDef
 	// Prefer the tiers the catalog declares so auto-discovered models expose
 	// the same levels as maintained ones; fall back to the conservative
 	// default when the catalog is silent.
-	const thinking = thinkingCapabilityFor(normalizeReasoningEfforts(info.efforts));
+	const thinking = thinkingCapabilityFor(
+		normalizeReasoningEfforts(info.efforts),
+		info.canDisable === true,
+	);
 	return {
 		id,
 		name: isFree ? `${info.name} (fetched, free)` : `${info.name} (fetched)`,
@@ -195,7 +204,10 @@ export function applyDeclaredThinking(
 	if (!model.capabilities.thinking) {
 		return model;
 	}
-	const thinking = thinkingCapabilityFor(normalizeReasoningEfforts(info?.efforts));
+	const thinking = thinkingCapabilityFor(
+		normalizeReasoningEfforts(info?.efforts),
+		info?.canDisable === true,
+	);
 	if (!thinking) {
 		return model;
 	}

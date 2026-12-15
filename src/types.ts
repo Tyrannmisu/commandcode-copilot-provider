@@ -5,18 +5,22 @@
 // ---- API request/response types ----
 
 /**
- * Reasoning effort values supported by the picker.
+ * Reasoning tiers supported by the picker.
  *
- * `none` means "do not send any reasoning parameters" — the model runs in its
- * default non-thinking mode. The rest map directly onto the
- * OpenAI-compatible `reasoning_effort` field for models that advertise
- * reasoning capability. Which of them a model actually offers is taken from
- * the upstream catalog's `reasoningEfforts` list, so tiers beyond
- * `low`/`medium`/`high` (notably `xhigh` and `max`) only appear where the
- * provider declares them.
+ * Which of them a model actually offers is taken from the upstream catalog's
+ * `reasoningEfforts` list, so tiers beyond `low`/`medium`/`high` (notably
+ * `xhigh` and `max`) only appear where the provider declares them.
  */
 export type ReasoningEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
+/**
+ * Value sent upstream in the `reasoning_effort` field. `off` is the upstream's
+ * explicit "disable thinking" value; omitting the field does **not** disable
+ * thinking, because reasoning models default to a thinking effort upstream.
+ */
+export type ApiReasoningEffort = ReasoningEffort | 'off';
+
+/** Picker selection: `none` is the sentinel for disabled thinking. */
 export type ThinkingEffort = 'none' | ReasoningEffort;
 
 export type ChatRole = 'system' | 'user' | 'assistant' | 'tool';
@@ -75,8 +79,8 @@ export interface ChatRequest {
 	max_tokens?: number;
 	tools?: ChatTool[];
 	tool_choice?: 'none' | 'auto' | 'required';
-	/** Provider-specific reasoning knobs (only attached when thinking is enabled). */
-	reasoning_effort?: ReasoningEffort;
+	/** Provider-specific reasoning knob (only attached for thinking models). */
+	reasoning_effort?: ApiReasoningEffort;
 	stream_options?: {
 		include_usage: boolean;
 	};
@@ -125,7 +129,12 @@ export interface ThinkingCapability {
 	/** Effort values that appear in the model picker dropdown. */
 	supportedEfforts: readonly ReasoningEffort[];
 	defaultEffort: ReasoningEffort;
-	/** When true, `none` is offered alongside the configured efforts. */
+	/**
+	 * When true, the picker offers `none` alongside the configured efforts and
+	 * requests send `reasoning_effort: "off"`. Derived from whether the upstream
+	 * catalog declares `off` for the model; the static registry fallback assumes
+	 * it is supported.
+	 */
 	canDisable: boolean;
 }
 

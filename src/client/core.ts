@@ -10,7 +10,12 @@ import type {
 	ChatUsage,
 	StreamCallbacks,
 } from '../types';
-import { createHttpError, formatRequestError, normalizeRequestError } from './error';
+import {
+	CommandCodeRequestError,
+	createHttpError,
+	formatRequestError,
+	normalizeRequestError,
+} from './error';
 
 export interface ClientOptions {
 	/** Optional extra headers attached to every request (e.g. `x-cmd-zdr: 1`). */
@@ -60,30 +65,41 @@ export class CommandCodeClient {
 
 		const url = `${this.baseUrl}/chat/completions`;
 		const headers = this.buildHeaders();
+		let body: ChatRequest = {
+			...request,
+			stream_options: { include_usage: true },
+		};
 
 		try {
-			const response = await fetch(url, {
-				method: 'POST',
-				headers,
-				body: safeStringify({
-					...request,
-					stream_options: { include_usage: true },
-				}),
-				signal: controller.signal,
-			});
+			let response = await this.postChat(url, headers, body, controller.signal);
 
 			if (!response.ok) {
-				throw await createHttpError(response, {
+				const error = await createHttpError(response, {
 					baseUrl: this.baseUrl,
-					request,
+					request: body,
 				});
+				if (!isDisableThinkingRejection(body, error)) {
+					throw error;
+				}
+				// Some deployments reject the upstream `"off"` value even though
+				// the catalog advertises it. Retry once without the field so the
+				// request still succeeds instead of failing outright.
+				logger.debug('Upstream rejected reasoning_effort "off"; retrying without the field');
+				body = withoutReasoningEffort(body);
+				response = await this.postChat(url, headers, body, controller.signal);
+				if (!response.ok) {
+					throw await createHttpError(response, {
+						baseUrl: this.baseUrl,
+						request: body,
+					});
+				}
 			}
 
 			if (!response.body) {
 				throw new Error('No response body received');
 			}
 
-			await this.consumeStream(response.body, callbacks, request, cancellationToken, controller);
+			await this.consumeStream(response.body, callbacks, body, cancellationToken, controller);
 		} catch (error) {
 			if (isAbortError(error) && cancellationToken?.isCancellationRequested) {
 				return;
@@ -136,6 +152,20 @@ export class CommandCodeClient {
 		} finally {
 			cancelListener?.dispose();
 		}
+	}
+
+	private postChat(
+		url: string,
+		headers: Record<string, string>,
+		request: ChatRequest,
+		signal: AbortSignal,
+	): Promise<Response> {
+		return fetch(url, {
+			method: 'POST',
+			headers,
+			body: safeStringify(request),
+			signal,
+		});
 	}
 
 	private buildHeaders(): Record<string, string> {
@@ -327,6 +357,21 @@ function flushToolCalls(pending: Map<number, ChatToolCall>, callbacks: StreamCal
 		callbacks.onToolCall(tc);
 	}
 	pending.clear();
+}
+
+function isDisableThinkingRejection(request: ChatRequest, error: unknown): boolean {
+	return (
+		request.reasoning_effort === 'off' &&
+		error instanceof CommandCodeRequestError &&
+		error.kind === 'http' &&
+		error.status === 400 &&
+		(error.param === 'reasoning_effort' || /reasoning_effort/i.test(error.userSummary))
+	);
+}
+
+function withoutReasoningEffort(request: ChatRequest): ChatRequest {
+	const { reasoning_effort: _reasoningEffort, ...rest } = request;
+	return rest;
 }
 
 function isAbortError(error: unknown): boolean {

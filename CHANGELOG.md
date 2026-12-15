@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 (2026-12-15)
+
+### Features
+
+- **GPT-6.3 Astra** added to the maintained model registry — OpenAI's flagship for complex coding, visual design and research, with a 1.05M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Requires a **Max** plan (or pay-as-you-go Provider API access).
+
+### Fixes
+
+- **Disabling thinking now actually disables it** — choosing `Off` in the Thinking effort picker omitted `reasoning_effort` from the request, assuming that meant "non-thinking". Thinking-capable models default to reasoning upstream, so they kept thinking (e.g. `deepseek/deepseek-v4.1-flash` still produced reasoning tokens). The plugin now sends the upstream's explicit `reasoning_effort: "off"` value when `Off` is selected.
+- **`Off` is only offered when the model supports it** — the picker previously hardcoded `canDisable: true`. It now follows the model's `reasoningEfforts` from the live catalog: `Off` appears only when the catalog declares `off`, and models that cannot disable thinking fall back to their declared default tier. The persisted catalog snapshot version was bumped so stale snapshots re-sync once.
+- **Retry safeguard for endpoints rejecting `"off"`** — if an upstream responds with a 400 naming `reasoning_effort` specifically for the `"off"` value, the request is retried once without the field instead of failing.
+
 ## 0.4.9 (2026-12-02)
 
 ### Features

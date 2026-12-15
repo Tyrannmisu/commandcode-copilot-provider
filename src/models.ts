@@ -52,12 +52,23 @@ export function normalizeReasoningEfforts(
 }
 
 /**
+ * True when an upstream `reasoningEfforts` list includes `off`, i.e. the model
+ * declares that thinking can be disabled. The picker only offers `Off` for
+ * such models, and requests send the upstream's `reasoning_effort: "off"`
+ * value rather than omitting the field.
+ */
+export function declaresThinkingOff(declared: readonly string[] | undefined): boolean {
+	return declared?.includes('off') ?? false;
+}
+
+/**
  * Build a thinking capability from the tiers a model declares. Returns
  * `undefined` when nothing usable is declared, so callers keep the static
  * registry capability instead.
  *
- * `canDisable` stays `true`: the `Off` option omits `reasoning_effort` rather
- * than naming a tier, so it works regardless of what the catalog lists.
+ * `canDisable` follows the catalog: it is true only when the declared list
+ * includes `off`, because disabling thinking sends `reasoning_effort: "off"`
+ * and a model that never advertises `off` may reject it.
  *
  * The default prefers `medium` (the long-standing default) and otherwise takes
  * the middle declared tier. Picking a declared tier matters: upstream only
@@ -66,6 +77,7 @@ export function normalizeReasoningEfforts(
  */
 export function thinkingCapabilityFor(
 	efforts: readonly ReasoningEffort[],
+	canDisable = true,
 ): ThinkingCapability | undefined {
 	if (efforts.length === 0) {
 		return undefined;
@@ -73,7 +85,7 @@ export function thinkingCapabilityFor(
 	const defaultEffort = efforts.includes('medium')
 		? 'medium'
 		: efforts[Math.floor((efforts.length - 1) / 2)];
-	return { supportedEfforts: efforts, defaultEffort, canDisable: true };
+	return { supportedEfforts: efforts, defaultEffort, canDisable };
 }
 
 /**
@@ -1026,6 +1038,18 @@ export const MODELS: ModelDefinition[] = [
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'OpenAI',
 	},
+	{
+		id: 'gpt-6.3-astra',
+		name: 'GPT-6.3 Astra',
+		family: FAMILY,
+		version: '6.3',
+		detail: 'OpenAI flagship for complex coding, visual design & research',
+		// 1.05M total context window (1050000) minus 32K reserved for output.
+		maxInputTokens: 1018000,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'OpenAI',
+	},
 
 	// ---- Ornith ----
 	{
@@ -1376,6 +1400,7 @@ const MIN_PLAN_BY_ID: Readonly<Record<string, ModelPlan>> = {
 	'gpt-6-astra': 'max',
 	'gpt-6.1-sol': 'max',
 	'gpt-6.2-astra': 'max',
+	'gpt-6.3-astra': 'max',
 	'meta/muse-wonder-1.0': 'max',
 	'sakana/fugu-ultra': 'max',
 };

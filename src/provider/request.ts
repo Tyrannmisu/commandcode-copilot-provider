@@ -67,10 +67,12 @@ export async function prepareChatRequest({
 
 	const request: ChatRequest = {
 		...baseRequest,
-		// Attach `reasoning_effort` only when thinking is enabled. `none`
-		// intentionally omits the field so the upstream model uses its
-		// default (non-thinking) behavior.
-		...(isThinkingModel && thinkingEffort !== 'none' ? { reasoning_effort: thinkingEffort } : {}),
+		// Thinking models default to reasoning upstream, so omitting the field
+		// does not disable thinking. Send the explicit `off` value instead when
+		// the picker selection is `none`.
+		...(isThinkingModel
+			? { reasoning_effort: thinkingEffort === 'none' ? 'off' : thinkingEffort }
+			: {}),
 	};
 
 	logger.debug(
