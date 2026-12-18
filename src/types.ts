@@ -68,6 +68,10 @@ export interface ChatUsage {
 	total_tokens: number;
 	prompt_cache_hit_tokens?: number;
 	prompt_cache_miss_tokens?: number;
+	/** OpenAI-style prompt breakdown used by models that don't send `prompt_cache_hit_tokens`. */
+	prompt_tokens_details?: {
+		cached_tokens?: number;
+	};
 }
 
 export interface ChatRequest {

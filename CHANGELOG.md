@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.2 (2026-12-18)
+
+### Features
+
+- **Mistral 5 Flash** added to the maintained model registry — Mistral's open-weight reasoning model for coding & agents on a 1.05M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+- **Mistral 5 Nano** added to the maintained model registry — the fastest, lowest-cost Mistral 5 reasoning model on a 1.05M context window, surfaced with verified tool-calling, native vision and thinking-effort capabilities in the picker. Included on the **GOAT** plan and above (or pay-as-you-go Provider API access).
+
+### Fixes
+
+- **Cache-read accounting for models using OpenAI-style usage fields** — some models on the Provider API omit `usage.prompt_cache_hit_tokens` and report prompt cache hits via `usage.prompt_tokens_details.cached_tokens` instead. Copilot usage reporting previously read only the missing field and therefore always reported 0 cached tokens; it now falls back to the OpenAI-style field.
+
 ## 0.5.1 (2026-12-18)
 
 ### Fixes

@@ -151,6 +151,8 @@ The extension surfaces the full Command Code provider lineup, organized by vendo
 | **Kimi K3.1 Pro**                  | Off / Light / Deep / Max                         | ✅      | Frontier reasoning & agentic coding (1.05M context)        |
 | **Ornith 1.5 122B**                | Off / Light / Standard / Deep                    | ✅      | Open-weight MoE for fast agentic coding (262K context)     |
 | **Mistral Large 4**                | Off / Light / Standard / Deep                    | ✅      | Frontier open-weight multimodal coding & analysis          |
+| **Mistral 5 Flash**                | Light / Deep / Max                               | ✅      | Open-weight reasoning model for coding & agents            |
+| **Mistral 5 Nano**                 | Light / Deep / Max                               | ✅      | Fastest, lowest-cost Mistral 5 reasoning model             |
 | **Grok 4.5**                       | Off / Light / Standard / Deep                    | ✅      | xAI's top model for development tasks                      |
 | **Grok 4.7**                       | Off / Light / Standard / Deep / Extra High       | ✅      | Coding and knowledge work, built for multi-hour tasks      |
 | **Tencent Hy4**                    | Off / Light / Standard / Deep                    | ✅      | Long-horizon agentic coding with vision (GOAT)             |
@@ -160,7 +162,7 @@ The extension surfaces the full Command Code provider lineup, organized by vendo
 | **GLM-5.3 FlashX**                 | Off / Light / Deep / Max                         | ✅      | High-speed GLM-5.3 Flash with 1M context                   |
 | **GLM-5.4**                        | Off / Light / Deep / Max                         | ✅      | Flagship GLM for coding and agents with 1M context         |
 
-105 models from 21 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
+107 models from 21 different providers are included — see the complete catalog in [`src/models.ts`](src/models.ts). Models Command Code adds after a release appear automatically in the picker, marked **(fetched)**. Use the **Show Models** setting to hide models your plan doesn't include.
 
 ## Extension settings
 

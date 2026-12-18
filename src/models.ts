@@ -780,6 +780,30 @@ export const MODELS: ModelDefinition[] = [
 		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
 		category: 'Mistral',
 	},
+	{
+		id: 'mistral/mistral-5-flash',
+		name: 'Mistral 5 Flash',
+		family: FAMILY,
+		version: '5',
+		detail: 'open-weight reasoning model for coding & agents',
+		// 1M total context window (1048576) minus 32K reserved for output.
+		maxInputTokens: 1016576,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'Mistral',
+	},
+	{
+		id: 'mistral/mistral-5-nano',
+		name: 'Mistral 5 Nano',
+		family: FAMILY,
+		version: '5',
+		detail: 'fastest, lowest-cost Mistral 5 reasoning model',
+		// 1M total context window (1048576) minus 32K reserved for output.
+		maxInputTokens: 1016576,
+		maxOutputTokens: 32000,
+		capabilities: { toolCalling: TOOLS_LIMIT, imageInput: true, thinking: THINKING },
+		category: 'Mistral',
+	},
 
 	// ---- Moonshot AI ----
 	{
