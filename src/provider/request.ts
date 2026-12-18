@@ -8,6 +8,9 @@ import { logger } from '../logger';
 import type { ChatRequest, ReasoningEffort } from '../types';
 import { convertMessages, convertTools, countMessageChars } from './convert';
 import { getConfiguredThinkingEffort, type ModelConfigurationOptions } from './models';
+import { ConversationSessionTracker } from './session';
+
+const fallbackSessionTracker = new ConversationSessionTracker();
 
 export interface PreparedChatRequest {
 	client: CommandCodeClient;
@@ -24,6 +27,7 @@ export interface PrepareChatRequestOptions {
 	messages: readonly vscode.LanguageModelChatRequestMessage[];
 	options: vscode.ProvideLanguageModelChatResponseOptions;
 	token: vscode.CancellationToken;
+	sessionTracker?: ConversationSessionTracker;
 }
 
 export async function prepareChatRequest({
@@ -33,6 +37,7 @@ export async function prepareChatRequest({
 	messages,
 	options,
 	token: _token,
+	sessionTracker,
 }: PrepareChatRequestOptions): Promise<PreparedChatRequest> {
 	const apiKey = await authManager.getApiKey();
 	if (!apiKey) {
@@ -40,8 +45,9 @@ export async function prepareChatRequest({
 	}
 
 	const baseUrl = getBaseUrl();
+	const sessionId = (sessionTracker ?? fallbackSessionTracker).getSessionId(messages);
 	const extraHeaders = getZdrEnabled() ? ZDR_HEADER : undefined;
-	const client = new CommandCodeClient(baseUrl, apiKey, { extraHeaders });
+	const client = new CommandCodeClient(baseUrl, apiKey, { extraHeaders, sessionId });
 
 	const thinkingCapability = modelDefinition?.capabilities.thinking;
 	const isThinkingModel = Boolean(thinkingCapability);
@@ -76,7 +82,7 @@ export async function prepareChatRequest({
 	};
 
 	logger.debug(
-		`Prepared request: model=${request.model} messages=${chatMessages.length} tools=${tools?.length ?? 0} thinking=${thinkingEffort}`,
+		`Prepared request: model=${request.model} messages=${chatMessages.length} tools=${tools?.length ?? 0} thinking=${thinkingEffort} session=${sessionId}`,
 	);
 
 	return {

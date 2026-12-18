@@ -68,6 +68,7 @@ Since this extension registers through Copilot's built-in provider interface, ev
 - **Tool calling** — edit files, run terminal commands, search the workspace, interact with Git, execute tests
 - **Instructions & skills** — your `.instructions.md`, `AGENTS.md`, and custom skills continue to function normally
 - **Zero-data-retention** — enable with a single toggle; traffic is directed exclusively through ZDR-compliant endpoints
+- **Cache-friendly sessions** — each conversation reuses one stable `CommandCode-Session-Id` value, so Command Code can cache repeated context and Provider API requests meet the conversation session requirement automatically
 
 ### Credential security
 

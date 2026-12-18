@@ -1,4 +1,4 @@
-export { CommandCodeClient, ZDR_HEADER } from './core';
+export { CommandCodeClient, SESSION_ID_HEADER_NAME, ZDR_HEADER } from './core';
 export {
 	createHttpError,
 	createUserFacingError,

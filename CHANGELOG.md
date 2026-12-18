@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 (2026-12-18)
+
+### Fixes
+
+- **Conversation session IDs** — every Provider API request now sends a `CommandCode-Session-Id` header with one stable value per conversation, as required for GOAT, Pro and Max plans from December 23, 2026. The value is derived from the conversation's message history, so no configuration is needed.
+
 ## 0.5.0 (2026-12-15)
 
 ### Features

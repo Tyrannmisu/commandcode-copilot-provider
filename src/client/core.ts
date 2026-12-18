@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { CancellationToken } from 'vscode';
 import { logger } from '../logger';
 import { normalizeBaseUrl } from '../endpoint';
@@ -20,12 +21,19 @@ import {
 export interface ClientOptions {
 	/** Optional extra headers attached to every request (e.g. `x-cmd-zdr: 1`). */
 	extraHeaders?: Record<string, string>;
+	/**
+	 * Stable session ID sent as `CommandCode-Session-Id`. One value is reused
+	 * across every request in a conversation. When omitted, a fresh UUID is
+	 * generated for this client instance.
+	 */
+	sessionId?: string;
 	/** Surface non-fatal request metadata in logs. */
 	debug?: boolean;
 }
 
 const ZDR_HEADER_NAME = 'x-cmd-zdr';
 const ZDR_HEADER_VALUE = '1';
+export const SESSION_ID_HEADER_NAME = 'CommandCode-Session-Id';
 
 /**
  * Lightweight OpenAI-compatible streaming client for the Command Code
@@ -35,11 +43,13 @@ export class CommandCodeClient {
 	private readonly baseUrl: string;
 	private readonly apiKey: string;
 	private readonly options: ClientOptions;
+	private readonly sessionId: string;
 
 	constructor(baseUrl: string, apiKey: string, options: ClientOptions = {}) {
 		this.baseUrl = normalizeBaseUrl(baseUrl);
 		this.apiKey = apiKey;
 		this.options = options;
+		this.sessionId = options.sessionId || randomUUID();
 	}
 
 	/**
@@ -172,6 +182,7 @@ export class CommandCodeClient {
 		const headers: Record<string, string> = {
 			'Content-Type': 'application/json',
 			Authorization: `Bearer ${this.apiKey}`,
+			[SESSION_ID_HEADER_NAME]: this.sessionId,
 		};
 		if (this.options.extraHeaders) {
 			Object.assign(headers, this.options.extraHeaders);

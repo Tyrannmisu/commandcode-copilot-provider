@@ -12,6 +12,7 @@ import {
 import { toChatInfo } from './models';
 import type { ModelDefinition } from '../types';
 import { prepareChatRequest } from './request';
+import { ConversationSessionTracker } from './session';
 import { streamChatCompletion } from './stream';
 import { estimateTokenCount } from './tokens';
 
@@ -39,6 +40,9 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 	 * exponential moving average each time the API reports token counts.
 	 */
 	private charsPerToken = 4.0;
+
+	/** Maps each conversation's message history to a stable API session ID. */
+	private readonly sessionTracker = new ConversationSessionTracker();
 
 	constructor(context: vscode.ExtensionContext) {
 		this.authManager = new AuthManager(context);
@@ -188,6 +192,7 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 			messages,
 			options,
 			token,
+			sessionTracker: this.sessionTracker,
 		});
 
 		return streamChatCompletion({
