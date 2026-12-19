@@ -1,8 +1,9 @@
 import vscode from 'vscode';
 import { createUserFacingError } from '../client';
 import { logger } from '../logger';
-import type { ChatToolCall, ChatUsage } from '../types';
+import type { ChatResponseMeta, ChatToolCall, ChatUsage } from '../types';
 import type { PreparedChatRequest } from './request';
+import { summarizeUsage, type UsageContext, type UsageSummary } from './usage-summary';
 
 const COPILOT_USAGE_DATA_PART_MIME = 'usage';
 
@@ -12,6 +13,12 @@ export interface StreamChatCompletionOptions {
 	token: vscode.CancellationToken;
 	getCharsPerToken: () => number;
 	setCharsPerToken: (charsPerToken: number) => void;
+	/**
+	 * Called once per completed request with the normalised usage and request
+	 * context. Return a short markdown footer to append to the visible response
+	 * (per-message turn stats), or `undefined` to append nothing.
+	 */
+	onUsageSummary?: (summary: UsageSummary, context: UsageContext) => string | undefined;
 }
 
 export function streamChatCompletion({
@@ -20,17 +27,23 @@ export function streamChatCompletion({
 	token,
 	getCharsPerToken,
 	setCharsPerToken,
+	onUsageSummary,
 }: StreamChatCompletionOptions): Promise<void> {
 	const cancelListener = token.onCancellationRequested(() => {
 		// Cancellation is forwarded via the AbortController inside the client;
 		// we just keep a handle here so the subscription is disposed.
 	});
+	// The per-turn usage footer belongs to a finished prose answer only: tool
+	// call rounds and empty/reasoning-only replies stay untouched.
+	let emittedVisibleText = false;
+	let emittedToolCall = false;
 
 	return prepared.client
 		.streamChatCompletion(
 			prepared.request,
 			{
 				onContent: (content: string) => {
+					emittedVisibleText = true;
 					progress.report(new vscode.LanguageModelTextPart(content));
 				},
 
@@ -43,6 +56,7 @@ export function streamChatCompletion({
 				},
 
 				onToolCall: (toolCall: ChatToolCall) => {
+					emittedToolCall = true;
 					try {
 						const args = JSON.parse(toolCall.function.arguments);
 						progress.report(
@@ -64,7 +78,7 @@ export function streamChatCompletion({
 					// the stream before calling `onDone`, so nothing to do here.
 				},
 
-				onUsage: (usage: ChatUsage) => {
+				onUsage: (usage: ChatUsage, meta?: ChatResponseMeta) => {
 					const charsPerToken = updateCharsPerToken(
 						prepared.totalRequestChars,
 						usage,
@@ -72,6 +86,20 @@ export function streamChatCompletion({
 					);
 					setCharsPerToken(charsPerToken);
 					reportCopilotUsage(progress, usage);
+					try {
+						const footer = onUsageSummary?.(summarizeUsage(usage), {
+							modelId: prepared.modelId,
+							apiModelId: prepared.request.model,
+							sessionId: prepared.sessionId,
+							...(meta?.traceId ? { traceId: meta.traceId } : {}),
+							...(meta?.responseId ? { responseId: meta.responseId } : {}),
+						});
+						if (footer && emittedVisibleText && !emittedToolCall) {
+							progress.report(new vscode.LanguageModelTextPart(footer));
+						}
+					} catch (error) {
+						logger.warn('Failed to record Command Code usage summary', error);
+					}
 				},
 			},
 			token,

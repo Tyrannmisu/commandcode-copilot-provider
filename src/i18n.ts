@@ -94,6 +94,33 @@ const zh: Translations = {
 		'[{0}] 网络请求失败。请检查网络连接、防火墙或代理设置，以及自定义 baseUrl。',
 	'error.unknown': 'Command Code 请求失败：{0}',
 
+	// Usage readout (per completed request)
+	'usage.title': 'Command Code — 最近一次请求与本次会话的用量',
+	'usage.turnHeading': '本轮',
+	'usage.sessionHeading': '本次会话累计',
+	'usage.input': '输入',
+	'usage.output': '输出',
+	'usage.cached': '缓存命中',
+	'usage.uncached': '未缓存输入',
+	'usage.total': '总计',
+	'usage.cacheWrite': '缓存写入 tokens',
+	'usage.cacheHitRatio': '缓存命中率',
+	'usage.tokensUnit': 'tokens',
+	'usage.includesReasoning': '（含推理）',
+	'usage.sessionRequestsOne': '会话：{0} 次请求',
+	'usage.sessionRequestsMany': '会话：{0} 次请求',
+	'usage.turnCostTitle': '按 Command Code 公开单价估算的本轮费用',
+	'usage.sessionCostTitle': '按 Command Code 公开单价估算的本次会话费用',
+	'usage.responseId': '响应 ID',
+	'usage.traceId': 'Trace ID',
+	'usage.copyResponseId': '复制响应 ID',
+	'usage.copyTraceId': '复制 Trace ID',
+	'usage.copied': '已复制到剪贴板',
+	'usage.identifiersHeading': '标识符',
+	'usage.estimateNote':
+		'≈ 按 Command Code 公开单价估算，不是账单金额；n/a 表示该模型或该请求未定价。',
+	'usage.statusBar': '输入 {0} · 输出 {1} · 缓存 {2} · 命中率 {3} · 会话 {4}',
+
 	// Extension
 	'extension.activateFailed': 'Command Code 扩展激活失败，请查看日志。',
 	'extension.welcomeFailed': '欢迎流程执行失败。',
@@ -183,6 +210,33 @@ const en: Translations = {
 	'error.network.generic':
 		'[{0}] Network request failed. Check your network, firewall, or proxy, and the custom baseUrl.',
 	'error.unknown': 'Command Code request failed: {0}',
+
+	// Usage readout (per completed request)
+	'usage.title': 'Command Code — latest request & session usage',
+	'usage.turnHeading': 'THIS TURN',
+	'usage.sessionHeading': 'SESSION CUMULATIVE',
+	'usage.input': 'Input',
+	'usage.output': 'Output',
+	'usage.cached': 'Cached tokens',
+	'usage.uncached': 'Uncached input',
+	'usage.total': 'Total',
+	'usage.cacheWrite': 'Cache-write tokens',
+	'usage.cacheHitRatio': 'Cache Hit Ratio',
+	'usage.tokensUnit': 'tokens',
+	'usage.includesReasoning': '(includes reasoning)',
+	'usage.sessionRequestsOne': 'Session: {0} request',
+	'usage.sessionRequestsMany': 'Session: {0} requests',
+	'usage.turnCostTitle': 'Estimated cost of this request from Command Code published rates',
+	'usage.sessionCostTitle': 'Estimated cost of this session from Command Code published rates',
+	'usage.responseId': 'Response ID',
+	'usage.traceId': 'Trace ID',
+	'usage.copyResponseId': 'Copy response ID',
+	'usage.copyTraceId': 'Copy trace ID',
+	'usage.copied': 'Copied to clipboard',
+	'usage.identifiersHeading': 'IDENTIFIERS',
+	'usage.estimateNote':
+		'≈ Estimated from Command Code published rates, not the invoice; n/a means the model or request is unpriced.',
+	'usage.statusBar': 'In {0} · Out {1} · Cached {2} · Hit {3} · Session {4}',
 
 	// Extension
 	'extension.activateFailed': 'Command Code extension failed to activate; see logs for details.',

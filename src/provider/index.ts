@@ -15,6 +15,10 @@ import { prepareChatRequest } from './request';
 import { ConversationSessionTracker } from './session';
 import { streamChatCompletion } from './stream';
 import { estimateTokenCount } from './tokens';
+import { calculateRequestCost, type ModelPricing } from './pricing';
+import { UsageAccounting, type TurnUsage } from './usage-accounting';
+import { formatTurnFooter, UsageStatusBar } from './usage-status';
+import type { UsageContext, UsageSummary } from './usage-summary';
 
 const PROVIDER_VENDOR = 'commandcode';
 
@@ -42,11 +46,23 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 	private charsPerToken = 4.0;
 
 	/** Maps each conversation's message history to a stable API session ID. */
-	private readonly sessionTracker = new ConversationSessionTracker();
+	private readonly sessionTracker: ConversationSessionTracker;
+
+	/** Status-bar readout of the last completed request's usage. Created on first use. */
+	private usageStatusBar: UsageStatusBar | undefined;
+
+	/** Persisted per-conversation token/cost totals, keyed by conversation session id. */
+	private readonly usageAccounting: UsageAccounting;
+
+	/** Published model rates from the last live catalog read, keyed by model id. */
+	private readonly pricingByModel = new Map<string, ModelPricing>();
+	private pricingLoaded = false;
 
 	constructor(context: vscode.ExtensionContext) {
 		this.authManager = new AuthManager(context);
 		this.globalState = context.globalState;
+		this.sessionTracker = new ConversationSessionTracker(context.globalState);
+		this.usageAccounting = new UsageAccounting(context.globalState);
 
 		context.subscriptions.push(
 			this.onDidChangeLanguageModelChatInformationEmitter,
@@ -106,6 +122,7 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 
 	async prepareForDeactivate(): Promise<void> {
 		this.isActive = false;
+		this.dispose();
 		this.onDidChangeLanguageModelChatInformationEmitter.fire();
 
 		// Trigger one final sync pull so the picker drops our entries immediately
@@ -145,6 +162,7 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 		const liveCatalog = hasKey
 			? await getLiveCatalog(this.globalState, this.authManager, token, forceSync)
 			: new Map<string, LiveModelInfo>();
+		this.syncPricingFromCatalog(liveCatalog);
 
 		// Auto-discover models the provider API serves but the static registry
 		// doesn't know about yet. They're marked "(fetched)" and merged into
@@ -184,6 +202,10 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 		token: vscode.CancellationToken,
 	): Promise<void> {
 		const modelDefinition = this.modelById.get(modelInfo.id);
+		// Pricing usually arrives with the picker refresh above, but a model list
+		// can be restored from Copilot's cache without calling us first. Load the
+		// persisted/live catalog now so the completed turn can be priced.
+		await this.ensurePricingLoaded(token);
 
 		const prepared = await prepareChatRequest({
 			authManager: this.authManager,
@@ -203,7 +225,69 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 			setCharsPerToken: (charsPerToken) => {
 				this.charsPerToken = charsPerToken;
 			},
+			onUsageSummary: (summary, context) => this.recordUsage(summary, context),
 		});
+	}
+
+	private syncPricingFromCatalog(liveCatalog: ReadonlyMap<string, LiveModelInfo>): void {
+		this.pricingByModel.clear();
+		for (const [id, info] of liveCatalog) {
+			if (info.pricing) {
+				this.pricingByModel.set(id, info.pricing);
+			}
+		}
+		this.pricingLoaded = true;
+	}
+
+	private async ensurePricingLoaded(token: vscode.CancellationToken): Promise<void> {
+		if (this.pricingLoaded || !(await this.authManager.hasApiKey())) {
+			return;
+		}
+		try {
+			this.syncPricingFromCatalog(
+				await getLiveCatalog(this.globalState, this.authManager, token, false),
+			);
+		} catch (error) {
+			logger.warn('Failed to load catalog pricing for usage accounting', error);
+		}
+	}
+
+	/**
+	 * Record a completed request: token counts, cached tokens, cache hit ratio,
+	 * per-turn cost, running session cost, and response/trace ids.
+	 * Returns the markdown footer to append to the visible response, or
+	 * `undefined` when accounting is unavailable. Safe to call before VS Code
+	 * is ready to create the status-bar item.
+	 */
+	recordUsage(summary: UsageSummary, context: UsageContext): string | undefined {
+		try {
+			const pricing =
+				this.pricingByModel.get(context.modelId) ?? this.pricingByModel.get(context.apiModelId);
+			const costUsd = calculateRequestCost(summary, pricing);
+			const turn: TurnUsage = {
+				summary,
+				modelId: context.modelId,
+				apiModelId: context.apiModelId,
+				sessionId: context.sessionId,
+				...(costUsd === undefined ? {} : { costUsd }),
+				...(context.traceId ? { traceId: context.traceId } : {}),
+				...(context.responseId ? { responseId: context.responseId } : {}),
+			};
+			if (!this.usageStatusBar) {
+				this.usageStatusBar = new UsageStatusBar(this.usageAccounting);
+			}
+			return formatTurnFooter(this.usageStatusBar.report(turn));
+		} catch (error) {
+			logger.warn('Failed to update the Command Code usage status bar', error);
+			return undefined;
+		}
+	}
+
+	dispose(): void {
+		this.usageStatusBar?.dispose();
+		this.usageStatusBar = undefined;
+		void this.usageAccounting.flush();
+		void this.sessionTracker.flush();
 	}
 
 	async provideTokenCount(
