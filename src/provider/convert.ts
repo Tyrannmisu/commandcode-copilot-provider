@@ -2,6 +2,7 @@ import vscode from 'vscode';
 import { logger } from '../logger';
 import { safeStringify } from '../json';
 import type { ChatMessage, ChatMessagePart, ChatTool, ChatToolCall } from '../types';
+import { stripTurnFooter } from './turn-footer';
 
 /**
  * Convert VS Code chat messages to OpenAI-compatible format. Images are
@@ -68,7 +69,10 @@ export function convertMessages(
 			}
 		}
 
-		const text = textSegments.join('');
+		// The per-turn usage footer shown under assistant answers is display-only
+		// metadata; never replay it to the model as part of the conversation.
+		const rawText = textSegments.join('');
+		const text = role === 'assistant' ? stripTurnFooter(rawText) : rawText;
 
 		if (role === 'assistant') {
 			if (text || toolCalls.length > 0) {

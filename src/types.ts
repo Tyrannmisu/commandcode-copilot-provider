@@ -71,6 +71,9 @@ export interface ChatUsage {
 	/** OpenAI-style prompt breakdown used by models that don't send `prompt_cache_hit_tokens`. */
 	prompt_tokens_details?: {
 		cached_tokens?: number;
+		/** Prompt tokens written into the provider's cache (billed at the cache-write rate). */
+		cache_creation_input_tokens?: number;
+		cache_write_tokens?: number;
 	};
 }
 
@@ -95,6 +98,8 @@ export interface ChatStreamChunk {
 	object: string;
 	created: number;
 	model: string;
+	/** Optional server-side trace correlation, when a deployment sends it in the body. */
+	trace_id?: string;
 	choices: Array<{
 		index: number;
 		delta: {
@@ -118,13 +123,21 @@ export interface ChatStreamChunk {
 
 // ---- Stream callbacks ----
 
+/** Correlation identifiers for one provider response. */
+export interface ChatResponseMeta {
+	/** Value of the response's `x-trace-id` header (or a body `trace_id`). */
+	traceId?: string;
+	/** Chat-completion id carried by the stream chunks, e.g. `chatcmpl-…`. */
+	responseId?: string;
+}
+
 export interface StreamCallbacks {
 	onContent: (content: string) => void;
 	onThinking: (text: string) => void;
 	onToolCall: (toolCall: ChatToolCall) => void;
 	onError: (error: Error) => void;
 	onDone: () => void;
-	onUsage?: (usage: ChatUsage) => void;
+	onUsage?: (usage: ChatUsage, meta?: ChatResponseMeta) => void;
 }
 
 // ---- Model registry ----
@@ -199,6 +212,12 @@ export interface ApiModelInfo {
 	 */
 	reasoningEfforts?: string[];
 	/**
+	 * Published per-token pricing from the client catalog view, in USD per
+	 * 1,000,000 tokens. Absent or null when the catalog publishes no price for
+	 * the model — cost must stay unknown rather than be guessed.
+	 */
+	pricing?: ApiModelPricing | null;
+	/**
 	 * Capability hints derived from the model registry. The upstream `/models`
 	 * response is not yet guaranteed to include this — we infer it when known.
 	 */
@@ -207,6 +226,26 @@ export interface ApiModelInfo {
 		imageInput?: boolean;
 		thinking?: ThinkingCapability | false;
 	};
+}
+
+/** Raw per-token rates published by `GET /models?view=client`, USD per 1M tokens. */
+export interface ApiModelRates {
+	inputCost?: number;
+	outputCost?: number;
+	cacheReadCost?: number;
+	cacheWriteCost?: number;
+	cacheWrite1hCost?: number;
+}
+
+/** One context-window price band: `maxContext` is an inclusive prompt-token bound. */
+export interface ApiModelContextTier {
+	maxContext?: number;
+	rates?: ApiModelRates;
+}
+
+/** Pricing block of one live catalog entry. */
+export interface ApiModelPricing extends ApiModelRates {
+	contextTiers?: ApiModelContextTier[];
 }
 
 /**
