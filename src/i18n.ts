@@ -95,7 +95,6 @@ const zh: Translations = {
 	'error.unknown': 'Command Code 请求失败：{0}',
 
 	// Usage readout (per completed request)
-	'usage.title': 'Command Code — 最近一次请求与本次会话的用量',
 	'usage.turnHeading': '本轮',
 	'usage.sessionHeading': '本次会话累计',
 	'usage.input': '输入',
@@ -212,7 +211,6 @@ const en: Translations = {
 	'error.unknown': 'Command Code request failed: {0}',
 
 	// Usage readout (per completed request)
-	'usage.title': 'Command Code — latest request & session usage',
 	'usage.turnHeading': 'THIS TURN',
 	'usage.sessionHeading': 'SESSION CUMULATIVE',
 	'usage.input': 'Input',

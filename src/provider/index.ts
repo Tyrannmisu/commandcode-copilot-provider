@@ -262,7 +262,7 @@ export class CommandCodeChatProvider implements vscode.LanguageModelChatProvider
 	recordUsage(summary: UsageSummary, context: UsageContext): string | undefined {
 		try {
 			const pricing =
-				this.pricingByModel.get(context.modelId) ?? this.pricingByModel.get(context.apiModelId);
+				this.pricingByModel.get(context.apiModelId) ?? this.pricingByModel.get(context.modelId);
 			const costUsd = calculateRequestCost(summary, pricing);
 			const turn: TurnUsage = {
 				summary,

@@ -1,7 +1,8 @@
 import { createHash, randomUUID, type Hash } from 'node:crypto';
 import type { LanguageModelChatRequestMessage, Memento } from 'vscode';
-import { LANGUAGE_MODEL_CHAT_SYSTEM_ROLE } from '../consts';
+import { LANGUAGE_MODEL_CHAT_ASSISTANT_ROLE, LANGUAGE_MODEL_CHAT_SYSTEM_ROLE } from '../consts';
 import { safeStringify } from '../json';
+import { stripTurnFooter } from './turn-footer';
 
 /**
  * Maximum number of conversations tracked in memory. Evicted conversations
@@ -239,18 +240,25 @@ function hashMessage(message: LanguageModelChatRequestMessage): string {
 	if (message.name !== undefined) {
 		hash.update(`name:${message.name.length}:${message.name}\n`);
 	}
+	// The usage footer is display-only metadata (trace id, cost, hard-break
+	// whitespace) that VS Code may normalise between requests or after reload.
+	// Exclude it from identity so a restored conversation keeps its session id.
+	const stripFooter = Number(message.role) === LANGUAGE_MODEL_CHAT_ASSISTANT_ROLE;
 	for (const part of message.content) {
-		updateHashWithPart(hash, part);
+		updateHashWithPart(hash, part, stripFooter);
 	}
 	return hash.digest('hex');
 }
 
-function updateHashWithPart(hash: Hash, part: unknown): void {
+function updateHashWithPart(hash: Hash, part: unknown, stripFooter = false): void {
 	if (part === null || part === undefined) {
 		return;
 	}
 	if (typeof part === 'string') {
-		hash.update(`str:${part.length}:${part}`);
+		const text = stripFooter ? stripTurnFooter(part) : part;
+		if (text) {
+			hash.update(`str:${text.length}:${text}`);
+		}
 		return;
 	}
 	if (typeof part !== 'object') {
@@ -291,12 +299,20 @@ function updateHashWithPart(hash: Hash, part: unknown): void {
 	}
 
 	if (typeof record.value === 'string') {
-		hash.update(`text:${record.value.length}:${record.value}`);
+		const text = stripFooter ? stripTurnFooter(record.value) : record.value;
+		if (text) {
+			hash.update(`text:${text.length}:${text}`);
+		}
 		return;
 	}
 	if (Array.isArray(record.value) && record.value.every((item) => typeof item === 'string')) {
-		const text = record.value.join('');
-		hash.update(`text:${text.length}:${text}`);
+		let text = record.value.join('');
+		if (stripFooter) {
+			text = stripTurnFooter(text);
+		}
+		if (text) {
+			hash.update(`text:${text.length}:${text}`);
+		}
 		return;
 	}
 

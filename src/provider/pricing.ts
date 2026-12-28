@@ -46,7 +46,9 @@ function normalizeRates(raw: unknown): ModelRates | undefined {
 	if (inputCost === undefined || outputCost === undefined || cacheReadCost === undefined) {
 		return undefined;
 	}
-	const cacheWriteCost = nonNegativeNumber(source.cacheWriteCost);
+	// Fall back to the long-TTL (1h) write rate when it is the only published price.
+	const cacheWriteCost =
+		nonNegativeNumber(source.cacheWriteCost) ?? nonNegativeNumber(source.cacheWrite1hCost);
 	return {
 		inputCost,
 		outputCost,
