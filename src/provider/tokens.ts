@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { TURN_FOOTER_PREFIX, stripTurnFooter } from './turn-footer';
 
 const IMAGE_PART_ESTIMATED_CHARS = 1020;
 
@@ -77,6 +78,14 @@ function estimateMessageChars(message: vscode.LanguageModelChatRequestMessage | 
 
 	let chars = 0;
 	for (const part of message.content) {
+		if (part instanceof vscode.LanguageModelTextPart) {
+			// Assistant history may carry our display-only usage footer: do not
+			// let that metadata line inflate the context/token estimate.
+			chars += part.value.includes(TURN_FOOTER_PREFIX)
+				? stripTurnFooter(part.value).length
+				: part.value.length;
+			continue;
+		}
 		chars += estimatePartChars(part);
 	}
 	return chars;

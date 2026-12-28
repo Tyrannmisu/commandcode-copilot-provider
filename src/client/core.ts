@@ -6,6 +6,7 @@ import { safeStringify } from '../json';
 import type {
 	ApiModelsResponse,
 	ChatRequest,
+	ChatResponseMeta,
 	ChatStreamChunk,
 	ChatToolCall,
 	ChatUsage,
@@ -109,7 +110,12 @@ export class CommandCodeClient {
 				throw new Error('No response body received');
 			}
 
-			await this.consumeStream(response.body, callbacks, body, cancellationToken, controller);
+			const meta: ChatResponseMeta = {};
+			const traceId = response.headers?.get('x-trace-id')?.trim();
+			if (traceId) {
+				meta.traceId = traceId;
+			}
+			await this.consumeStream(response.body, callbacks, body, cancellationToken, controller, meta);
 		} catch (error) {
 			if (isAbortError(error) && cancellationToken?.isCancellationRequested) {
 				return;
@@ -196,6 +202,7 @@ export class CommandCodeClient {
 		request: ChatRequest,
 		cancellationToken: CancellationToken | undefined,
 		controller: AbortController,
+		meta: ChatResponseMeta,
 	): Promise<void> {
 		const reader = body.getReader();
 		const decoder = new TextDecoder();
@@ -215,7 +222,13 @@ export class CommandCodeClient {
 				buffer = lines.pop() || '';
 
 				for (const line of lines) {
-					const result = this.processStreamLine(line, callbacks, pendingToolCalls, latestUsage);
+					const result = this.processStreamLine(
+						line,
+						callbacks,
+						pendingToolCalls,
+						latestUsage,
+						meta,
+					);
 					if (result?.usage) {
 						latestUsage = result.usage;
 					}
@@ -230,7 +243,7 @@ export class CommandCodeClient {
 				return;
 			}
 
-			reportFinalUsage(callbacks, latestUsage);
+			reportFinalUsage(callbacks, latestUsage, meta);
 			callbacks.onDone();
 		} catch (error) {
 			this.handleStreamError(error, callbacks, cancellationToken, request);
@@ -261,6 +274,7 @@ export class CommandCodeClient {
 		callbacks: StreamCallbacks,
 		pendingToolCalls: Map<number, ChatToolCall>,
 		latestUsage: ChatUsage | undefined,
+		meta: ChatResponseMeta,
 	): { usage?: ChatUsage; shouldStop?: boolean } {
 		const trimmed = line.trim();
 
@@ -270,7 +284,7 @@ export class CommandCodeClient {
 
 		if (trimmed === 'data: [DONE]') {
 			flushToolCalls(pendingToolCalls, callbacks);
-			reportFinalUsage(callbacks, latestUsage);
+			reportFinalUsage(callbacks, latestUsage, meta);
 			callbacks.onDone();
 			return { shouldStop: true };
 		}
@@ -282,6 +296,12 @@ export class CommandCodeClient {
 		const jsonStr = trimmed.slice(6);
 		try {
 			const chunk: ChatStreamChunk = JSON.parse(jsonStr);
+			if (typeof chunk.id === 'string' && chunk.id.trim()) {
+				meta.responseId = chunk.id.trim();
+			}
+			if (typeof chunk.trace_id === 'string' && chunk.trace_id.trim()) {
+				meta.traceId = chunk.trace_id.trim();
+			}
 			const choice = chunk.choices?.[0];
 
 			if (chunk.usage) {
@@ -331,11 +351,15 @@ export const ZDR_HEADER: Record<string, string> = {
 	[ZDR_HEADER_NAME]: ZDR_HEADER_VALUE,
 };
 
-function reportFinalUsage(callbacks: StreamCallbacks, usage: ChatUsage | undefined): void {
+function reportFinalUsage(
+	callbacks: StreamCallbacks,
+	usage: ChatUsage | undefined,
+	meta: ChatResponseMeta,
+): void {
 	if (!usage || !callbacks.onUsage) {
 		return;
 	}
-	callbacks.onUsage(usage);
+	callbacks.onUsage(usage, { ...meta });
 }
 
 function accumulateToolCalls(

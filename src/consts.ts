@@ -28,6 +28,9 @@ export const REFRESH_MODELS_URI_PATH = '/refreshModels';
 // VS Code's internal LanguageModelChatMessageRole.System is not exposed in @types/vscode.
 export const LANGUAGE_MODEL_CHAT_SYSTEM_ROLE = 3;
 
+// LanguageModelChatMessageRole.Assistant; kept local so session hashing stays Node-testable.
+export const LANGUAGE_MODEL_CHAT_ASSISTANT_ROLE = 2;
+
 // ---- Secret keys ----
 
 /** SecretStorage key for the Command Code API key. */

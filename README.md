@@ -70,6 +70,77 @@ Since this extension registers through Copilot's built-in provider interface, ev
 - **Zero-data-retention** — enable with a single toggle; traffic is directed exclusively through ZDR-compliant endpoints
 - **Cache-friendly sessions** — each conversation reuses one stable `CommandCode-Session-Id` value, so Command Code can cache repeated context and Provider API requests meet the conversation session requirement automatically
 
+### Per-turn tokens, prompt-cache usage, cost, and trace IDs
+
+After every completed request the extension updates a **Command Code Usage** item in the status bar from the current conversation session's cumulative totals — for example `In 5k · Out 16 · Cached 5k · Hit 95.6% · Session ~$0.0009`. The compact label shows **session only**: there is no per-turn figure in the status bar. Per-turn values (and exact, comma-grouped token counts) remain in the hover card described below.
+
+**Session totals shown in the status bar**
+
+- **Input** — all prompt tokens sent upstream (`prompt_tokens`), cached, cache-write, and uncached combined.
+- **Output** — completion tokens (`completion_tokens`), including any reasoning tokens.
+- **Cached** — prompt tokens served from Command Code's prompt cache. Both the DeepSeek-style `prompt_cache_hit_tokens` field and the OpenAI-style `prompt_tokens_details.cached_tokens` field are supported.
+- **Cache-write** — prompt tokens written to the cache when reported (`cache_creation_input_tokens` / `cache_write_tokens`), shown only when non-zero.
+- **Hit ratio** — `cached ÷ input` across the whole session, one decimal; `0.0%` on a cold request, `100.0%` when the whole prompt was cached.
+
+**Status-bar token labels** — each token figure takes at most **3 characters** (`In`, `Out` and `Cached`):
+
+- `0`–`999` — exact, e.g. `0`, `42`, `999`.
+- `1k`–`99k` — nearest whole thousand for 1,000–99,499, e.g. `5,353` → `5k`, `22,899` → `23k`.
+- `1M`–`99M` — nearest whole million for 950,000–99,499,999, e.g. `950,000` → `1M`, `64,200,000` → `64M`.
+- `1B`–`99B` and `1T`–`99T` follow the same pattern for larger counts.
+- The band between whole `k` and `M` labels uses leading-dot tenths of the next unit rather than a fourth character: 99,500–949,999 → `.1M`–`.9M`; 99,500,000–949,999,999 → `.1B`–`.9B`; 99,500,000,000–949,999,999,999 → `.1T`–`.9T`. At or above 99.5 trillion the display saturates at `99T`.
+
+These compact labels apply only to the status bar; the hover tiles keep exact counts with thousands separators.
+
+**Cost (estimated, USD)**
+
+- **Session** — the only cost figure in the status bar: a running total of every completed request in the same conversation (matched by the stable `CommandCode-Session-Id` sent upstream). If any request in the session was unpriced, the session total is `n/a` rather than an understated figure. The totals cover requests served through this extension and persisted across reloads (see below); they are not read back from the provider's billing ledger, and the provider's actual invoice may differ.
+- **Turn** — the latest request, shown only in the hover card's **THIS TURN** section. Both cost figures are priced from Command Code's published catalog rates (`pricing` in `GET /provider/v1/models?view=client`, normalized to USD per million tokens): `uncached × input + cached × cache-read + output × output + cache-writes × cache-write`, with context-window tiers selected by the request's prompt tokens. Shown with a `~` prefix; figures under `$0.0001` show `<$0.0001`, a zero-rated model shows `$0.0000`, and a model with no published price (or a request whose cache-write tokens are unpriced) shows `n/a` rather than a guessed value.
+
+**Trace IDs**
+
+- **Response ID** — the completion id carried by every stream chunk (`chatcmpl-…`).
+- **Trace ID** — the response's `x-trace-id` header (or a `trace_id` carried in the body when present).
+
+**Hover card**
+
+Hovering the status-bar item opens a formatted HTML card rendered through VS Code's `MarkdownString` (`supportHtml`). The status-bar item itself is deliberately **not clickable** (no command, no QuickPick, no notification); it can be hidden in VS Code's status-bar context menu.
+
+The card is one raw HTML block, sanitised by VS Code before display:
+
+- **Header** — a gray chip icon, the model id, and an outlined pill with the session's request count.
+- **THIS TURN** — a green cost pill (`estimated`; the same USD formatting used everywhere else in the card) and a two-column grid of equal **280×48** rounded tiles: near-white fill, 1px border, Input, Output (includes reasoning), Cached tokens, Uncached input, Total, and Cache Hit Ratio with a 256×8 bar below the percentage (teal fill over a neutral rounded track). A Cache-write tokens tile is added when the API reported writes. `Response ID` and `Trace ID` sit in an **IDENTIFIERS** section as plain monospace `<samp>` text, each with a gray copy-to-clipboard icon aligned to the right edge.
+- **SESSION CUMULATIVE** — the same heading + cost pill + six-tile grid as THIS TURN (Input, Output, Cached tokens, Uncached input, Total, Cache Hit Ratio), so the two blocks are directly comparable; only the identifiers stay turn-specific.
+- **Footer note** — `≈ Estimated from Command Code published rates, not the invoice; n/a means the model or request is unpriced.`
+
+Because hovers only accept a narrow inline-style grammar (styles on `<span>` with theme `color` / `background-color`, `display:inline-block`, `border-radius` — no padding, width, height or border), the tiles and the outlined session pill are inline data-URI SVG images (allowed by the hover sanitizer). Each tile carries its own fill, 1px border, rounded corners, text and bar, so all tiles are the same size and the mock's bordered look is preserved. SVG cannot read CSS theme variables, so `usage-status.ts` picks a light, dark or high-contrast palette from `vscode.window.activeColorTheme.kind`. Cost pills and identifiers remain HTML using VS Code theme variables. The copy icons are the only interactive elements: they open the internal `commandcode-copilot.copyUsageId` command, allow-listed through `MarkdownString.isTrusted.enabledCommands` alongside the `command:` link. A copied id is confirmed with a short status-bar message. Labels and the estimate note are localised (English / Simplified Chinese).
+
+Cached tokens remain included in the standard Copilot `usage` data part reported to VS Code; VS Code's own per-turn hover does not have a field for the ratio or cost, so those live in this card.
+
+**Session persistence and chat switching**
+
+The conversation→session-ID map and the per-session usage totals are persisted in VS Code's `globalState` (`commandcode-copilot.conversationSessions.v1` and `commandcode-copilot.usageSessions.v1`). Resuming a chat after a window reload or extension restart reuses the same `CommandCode-Session-Id` and restores its cumulative totals, so the next turn is added to the whole session rather than starting from zero. Each chat keeps its own totals. VS Code's provider API has no chat-switch event, so the status bar refreshes when the next request arrives in the switched chat; at that point the compact status bar shows that chat's cumulative session totals, and its hover card shows that chat's last turn plus the full session totals. Totals are recorded from the first turn after this persistence support was installed — earlier turns from before it cannot be reconstructed because the API does not expose their token counts.
+
+**Per-turn line on the assistant's reply**
+
+VS Code's built-in **Response details** hover is rendered by the workbench from its internal usage bookkeeping (model, input, cached input, output tokens) and cannot be extended by a provider extension. So that the cache hit ratio, trace id and estimated turn cost are attached to the exact message they belong to, a finished prose reply ends with a three-line italic footer:
+
+```text
+Cache Hit: 68.2%
+Trace ID: 851a5870dd1c73d187fa130a3eb0e098
+Turn Cost: ~$0.0011
+```
+
+`Trace ID` is the response's `x-trace-id` header (the per-request id the gateway assigns for tracing/debugging with Command Code support); it shows `—` when the server sent none. `Turn Cost` is the estimated USD cost of that one request from Command Code's published catalog rates — the same arithmetic and formatting as the hover card's **THIS TURN** cost pill: `~$0.0011` normally, `<$0.0001` under one ten-thousandth of a dollar, `$0.0000` for zero-rated models, and `n/a` when the model (or its cache-write tokens) has no published price. It is an estimate, not the invoice.
+
+The footer is display metadata only: it appears only after a completed text answer (not on tool-call rounds or empty/reasoning-only replies), and it is stripped from assistant history (and token estimates) before any text is replayed to the model, so the model never reads it back. Token counts, the response id (`chatcmpl-…`) and session totals stay in the status-bar hover and the debug log line. Requests that complete without visible prose still update the status bar.
+
+With `debugMode` set to `metadata` or `verbose`, each completed request additionally writes a single line to the **Command Code** output channel, for example:
+
+```text
+Usage model=deepseek/deepseek-v4.1-flash input=5353 cached=5120 cacheHitRatio=95.6% uncached=233 output=16 total=5369 traceId=a16a3dd634d3cb3859608952dea9463f turnCost=<$0.0001 sessionCost=~$0.0009
+```
+
 ### Credential security
 
 API keys are stored using VS Code's `SecretStorage`, which leverages the operating system's native keychain (Windows Credential Manager, macOS Keychain, Linux Secret Service). Keys are never persisted in `settings.json` or exposed through version control.

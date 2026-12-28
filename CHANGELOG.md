@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 (2026-12-28)
+
+### Features
+
+- **Session-aware usage accounting** — requests are grouped by conversation under a stable `CommandCode-Session-Id`, with per-session token and cost totals persisted in VS Code `globalState` so they survive window reloads and extension restarts. Totals stay isolated per chat, and stale sessions are evicted automatically.
+- **Compact usage status bar** — a new item shows session-only totals: `In … · Out … · Cached … · Hit … · Session …`. Counts stay within three characters (exact below 1,000; `1k`–`99k`; leading-dot tenths such as `.3M` for the 100k–999k band; then `1M`–`99M`, `B` and `T`), with exact figures available in the hover card.
+- **Usage hover card** — hovering the item opens a themed card (light, dark and high-contrast palettes) with **This Turn** and **Session Cumulative** sections, exact comma-grouped token counts, cache-hit-ratio bars, estimated cost pills, and copyable response and trace IDs.
+- **Per-turn reply footer** — assistant answers end with a small italic summary of `Cache Hit`, `Trace ID` and `Turn Cost`. It is display-only metadata and is stripped from assistant history before replay, token estimation and conversation-session hashing, so it never reaches the model or perturbs session matching.
+- **Published-rate cost estimates** — turns and sessions are priced from Command Code catalog rates, including cache reads and writes, context-window tiers, free/zero-rated models, and `n/a` for unpriced requests. A session total is shown only once every request in the session is priced.
+
+Thanks to [veermetri05](https://github.com/veermetri05)
+
 ## 0.5.2 (2026-12-18)
 
 ### Features

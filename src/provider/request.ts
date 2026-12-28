@@ -15,6 +15,10 @@ const fallbackSessionTracker = new ConversationSessionTracker();
 export interface PreparedChatRequest {
 	client: CommandCodeClient;
 	request: ChatRequest;
+	/** Picker model id from VS Code (used for pricing lookup). */
+	modelId: string;
+	/** Conversation/session id shared by every request of one conversation. */
+	sessionId: string;
 	totalRequestChars: number;
 	isThinkingModel: boolean;
 	thinkingEffort: 'none' | ReasoningEffort;
@@ -88,6 +92,8 @@ export async function prepareChatRequest({
 	return {
 		client,
 		request,
+		modelId: modelInfo.id,
+		sessionId,
 		totalRequestChars,
 		isThinkingModel,
 		thinkingEffort,

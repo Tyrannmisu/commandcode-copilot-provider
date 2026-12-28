@@ -6,6 +6,7 @@ import { FAMILY, TOOLS_LIMIT } from '../consts';
 import { logger } from '../logger';
 import { declaresThinkingOff, normalizeReasoningEfforts, thinkingCapabilityFor } from '../models';
 import type { ApiModelInfo, ModelDefinition, ReasoningEffort, ThinkingCapability } from '../types';
+import { normalizeModelPricing, type ModelPricing } from './pricing';
 
 /**
  * Live model-catalog sync (fetch-once, refresh-on-demand).
@@ -36,7 +37,7 @@ import type { ApiModelInfo, ModelDefinition, ReasoningEffort, ThinkingCapability
  * `off`). A bump discards the stale snapshot and forces exactly one re-fetch
  * on the next picker load.
  */
-const CATALOG_STATE_VERSION = 'v5';
+const CATALOG_STATE_VERSION = 'v6';
 
 /** Prefix for the globalState key; the base URL is appended so each endpoint keeps its own snapshot. */
 const CATALOG_STATE_KEY_PREFIX = 'commandcode-copilot.liveCatalog';
@@ -60,6 +61,8 @@ export interface LiveModelInfo {
 	readonly efforts?: readonly ReasoningEffort[];
 	/** True when the upstream declares `off`, i.e. thinking can be disabled. */
 	readonly canDisable?: boolean;
+	/** Normalised published rates (USD per 1M tokens) when the catalog carries them. */
+	readonly pricing?: ModelPricing;
 }
 
 /** Session-scoped copy so repeated picker reads don't touch globalState every time. */
@@ -81,10 +84,12 @@ export function apiModelToLiveInfo(model: ApiModelInfo | undefined): LiveModelIn
 	if (model?.id && typeof model.context_length === 'number' && model.context_length > 0) {
 		const efforts = normalizeReasoningEfforts(model.reasoningEfforts);
 		const canDisable = declaresThinkingOff(model.reasoningEfforts);
+		const pricing = normalizeModelPricing(model.pricing);
 		return {
 			name: typeof model.name === 'string' && model.name ? model.name : model.id,
 			contextLength: model.context_length,
 			...(efforts.length > 0 ? { efforts, ...(canDisable ? { canDisable: true } : {}) } : {}),
+			...(pricing ? { pricing } : {}),
 		};
 	}
 	return undefined;
@@ -99,12 +104,14 @@ function readPersisted(globalState: Memento): ReadonlyMap<string, LiveModelInfo>
 	for (const [id, info] of Object.entries(raw)) {
 		if (id && info && typeof info.contextLength === 'number' && info.contextLength > 0) {
 			const efforts = normalizeReasoningEfforts(info.efforts);
+			const pricing = normalizeModelPricing(info.pricing);
 			map.set(id, {
 				name: typeof info.name === 'string' && info.name ? info.name : id,
 				contextLength: info.contextLength,
 				...(efforts.length > 0
 					? { efforts, ...(info.canDisable === true ? { canDisable: true } : {}) }
 					: {}),
+				...(pricing ? { pricing } : {}),
 			});
 		}
 	}
